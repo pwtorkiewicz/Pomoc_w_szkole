@@ -228,7 +228,29 @@
   const SCRIPT_RE = /^[\w-]{20,150}$/;
   const CODE_RE = /^[A-Za-z0-9]{16,64}$/;
   const scriptUrl = (id) => `https://script.google.com/macros/s/${id}/exec`;
-  const emptyCfg = () => ({ script: '', profiles: {}, tracks: {}, since: {}, sent: {} });
+  const emptyCfg = () => ({ script: '', profiles: {}, tracks: {}, since: {}, sent: {} }); // known: ścieżki znane przy połączeniu (adoptNew)
+  // Ścieżki, które istniały, gdy powstała synchronizacja (6.11.2026). Urządzenie połączone wcześniej nie ma pola
+  // `known` – te ścieżki uznajemy za znane (ich brak w `tracks` to świadome „tylko to urządzenie”).
+  const KNOWN_AT_START = ['kl3', 'kl4', 'kl8', 'egzamin8'];
+  // Nowa ścieżka (dodana do aplikacji po połączeniu urządzenia) dołącza do profilu, do którego należą
+  // pozostałe ścieżki – o ile jest on jeden. Przy rodzeństwie na jednym urządzeniu wybiera się ją ręcznie.
+  function adoptNew(c) {
+    if (!c.script || !Object.keys(c.profiles).length) return false;
+    const known = Array.isArray(c.known) ? c.known : KNOWN_AT_START.slice();
+    const fresh = TRACKS.filter((t) => !known.includes(t.id));
+    if (!fresh.length && Array.isArray(c.known)) return false;
+    const codes = [...new Set(Object.values(c.tracks).filter((k) => c.profiles[k]))];
+    const code = codes.length === 1 ? codes[0] : !codes.length && Object.keys(c.profiles).length === 1 ? Object.keys(c.profiles)[0] : null;
+    for (const t of fresh) {
+      if (code && !c.tracks[t.id]) {
+        c.tracks[t.id] = code;
+        for (const k in c.sent) if (c.sent[k]) delete c.sent[k][t.storeKey]; // wyślij cały stan ścieżki
+      }
+      known.push(t.id);
+    }
+    c.known = known;
+    return true;
+  }
   function cfg() {
     const c = readJSON(CLOUD_KEY);
     return isObj(c) ? { ...emptyCfg(), ...c } : emptyCfg();
@@ -324,8 +346,9 @@
   let timer = null;
   async function syncNow(opts = {}) {
     if (running) { again = true; return running; }
-    const c = cfg();
+    let c = cfg();
     if (!connected(c)) return false;
+    if (adoptNew(cfg())) c = updateCfg(adoptNew);
     running = (async () => {
       const byCode = {};
       for (const t of TRACKS) {
@@ -372,6 +395,7 @@
         if (!c.tracks[t.id] || !c.profiles[c.tracks[t.id]]) c.tracks[t.id] = code;
         if (c.tracks[t.id] === code) assigned.push(t.name);
       }
+      c.known = TRACKS.map((t) => t.id);
     });
     notify();
     syncNow();

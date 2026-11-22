@@ -75,7 +75,8 @@ Klucze `storeKey` ścieżek się nie zmieniły, a stare zapisy działają dalej.
 
 ### Synchronizacja
 
-- Urządzenie ma losowy identyfikator `pomoc_urzadzenie`. Konfiguracja chmury jest w `pomoc_chmura`: `script` (id wdrożenia), `profiles` (kod → imię i stan), `tracks` (ścieżka → kod; rodzeństwo na jednym urządzeniu), `since`, `sent`.
+- Urządzenie ma losowy identyfikator `pomoc_urzadzenie`. Konfiguracja chmury jest w `pomoc_chmura`: `script` (id wdrożenia), `profiles` (kod → imię i stan), `tracks` (ścieżka → kod; rodzeństwo na jednym urządzeniu), `known` (ścieżki istniejące przy połączeniu), `since`, `sent`.
+- Ścieżka dodana do aplikacji po połączeniu urządzenia (nie ma jej w `known`) sama dołącza do profilu, do którego należą pozostałe ścieżki urządzenia – jeśli jest jeden; przy rodzeństwie wybiera się ją ręcznie. Zapis bez `known` (urządzenie połączone przed 22.11.2026) traktuje jako znane `kl3`, `kl4`, `kl8`, `egzamin8`, więc ścieżka „Świat” dołącza, a ustawione wcześniej „tylko to urządzenie” zostaje. Po dołączeniu wysyłany jest cały stan ścieżki, więc wcześniejsza nauka też trafia do raportu.
 - Link połączenia ma postać `…/Pomoc_w_szkole/?polacz=<kod>&skrypt=<id>`. Obsługuje go `js/postep.js` na każdej stronie: pyta o zgodę panelem na stronie (nie `confirm()`, bo wbudowane przeglądarki komunikatorów potrafią blokować okna dialogowe), a potem usuwa parametry z adresu. Można go też wkleić na stronie `#/chmura`.
 - Żądanie to `POST` z `Content-Type: text/plain`, czyli bez zapytania wstępnego CORS. Wygląda tak: `{ a: 'sync', k: kod, d: urządzenie, since: { urządzenie: czas }, tracks: { storeKey: stan } }`.
   - Wysyłamy tylko ścieżki zmienione od ostatniego wysłania (skrót w `sent`).

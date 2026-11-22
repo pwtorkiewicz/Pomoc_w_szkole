@@ -109,6 +109,17 @@ async function e2e() {
     check(/Połączono/.test(await p.textContent('.toast')), 'link połączenia: komunikat „Połączono”');
     check(!p.url().includes('polacz='), 'link połączenia usunięty z adresu');
   }
+  // urządzenie połączone przed dodaniem ścieżki „Świat” (zapis bez `known`, kl3 świadomie „tylko to urządzenie”):
+  // nowa ścieżka sama dołącza do profilu, kl3 zostaje poza chmurą
+  await A.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pomoc_chmura'));
+    delete c.known; delete c.tracks.swiat; delete c.tracks.kl3;
+    localStorage.setItem('pomoc_chmura', JSON.stringify(c));
+  });
+  await sync(A);
+  const cA = await A.evaluate(() => window.POSTEP.cloud.cfg());
+  check(cA.tracks.swiat === kid.kod && !cA.tracks.kl3 && cA.known.includes('swiat'), 'nowa ścieżka dołącza do profilu na starym urządzeniu (bez zmiany „tylko to urządzenie”)');
+  await A.evaluate((k) => window.POSTEP.cloud.assign('kl3', k), kid.kod);
   await quiz(A, 'matematyka');
   await sync(A);
   await B.goto(ROOT + 'klasa4.html');
