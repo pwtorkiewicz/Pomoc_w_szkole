@@ -1407,15 +1407,16 @@ window.WIDGETS = (() => {
     let L = {};
     let R = {};
     let rule = false;
+    let hist = []; // kolejność wieszania – do „Cofnij”
     const log = [];
+    const rzad = (s, nazwa) => `<div class="controls wg-side" id="wg${s}" role="group" aria-label="${nazwa} strona – dodaj ciężarek"><span>${nazwa} strona – otwór:</span>${[1, 2, 3, 4, 5, 6].map((k) => `<button class="btn" data-s="${s}" data-k="${k}" aria-label="${nazwa} strona, otwór ${k} – dodaj ciężarek">${k}</button>`).join('')}</div>`;
     el.innerHTML = `<div class="controls"><button class="btn" data-t="zadanie">🎯 Zadania</button><button class="btn" data-t="swobodnie">🧪 Swobodnie</button></div>
       <p class="wg-zad"></p>
       <div class="svgbox"></div>
       <div class="readout" aria-live="polite"></div>
-      <div class="controls wg-side" id="wgL"><span>Lewa strona – otwór:</span>${[1, 2, 3, 4, 5, 6].map((k) => `<button class="btn" data-s="L" data-k="${k}">${k}</button>`).join('')}</div>
-      <div class="controls wg-side" id="wgR"><span>Prawa strona – otwór:</span>${[1, 2, 3, 4, 5, 6].map((k) => `<button class="btn" data-s="R" data-k="${k}">${k}</button>`).join('')}</div>
-      <div class="controls"><button class="btn" id="wgclr">🧹 Zdejmij ciężarki</button><button class="btn" id="wgnext">➡️ Następne zadanie</button><button class="btn" id="wgrule" disabled>🔍 Pokaż regułę</button></div>
-      <div class="mlog"></div>`;
+      ${rzad('L', 'Lewa')}${rzad('R', 'Prawa')}
+      <div class="controls"><button class="btn" id="wgback">↩️ Cofnij</button><button class="btn" id="wgclr">🧹 Zdejmij ciężarki</button><button class="btn" id="wgnext">➡️ Następne zadanie</button><button class="btn" id="wgrule" disabled>🔍 Pokaż regułę</button></div>
+      <div class="mlog" tabindex="-1"></div>`;
     const box = el.querySelector('.svgbox');
     const out = el.querySelector('.readout');
     const sum = (S) => Object.entries(S).reduce((a, [k, n]) => a + k * n, 0);
@@ -1429,7 +1430,7 @@ window.WIDGETS = (() => {
       const ang = Math.max(-12, Math.min(12, (mr - ml) * 1.5)); // dodatni = w prawo w dół
       const rad = (ang * Math.PI) / 180;
       const cx = 200;
-      const cy = 50;
+      const cy = 64;
       const pt = (dx) => [cx + dx * Math.cos(rad), cy + dx * Math.sin(rad)];
       let hang = '';
       const side = (S, sgn, cls) => {
@@ -1449,8 +1450,8 @@ window.WIDGETS = (() => {
         holes += `<text x="${cx - k * 28}" y="${cy - 10}" class="tx-s" text-anchor="middle">${k}</text><text x="${cx + k * 28}" y="${cy - 10}" class="tx-s" text-anchor="middle">${k}</text>`;
       }
       const stan = ml === mr ? 'jest w równowadze' : ml > mr ? 'przechyla się w lewo' : 'przechyla się w prawo';
-      box.innerHTML = `<svg viewBox="0 0 400 200" role="img" aria-label="Waga belkowa z otworami od 1 do 6 po obu stronach punktu podparcia. Lewa strona: ${opis(L)}. Prawa strona: ${opis(R)}. Belka ${stan}.">
-        <path d="M${cx},${cy} L${cx - 22},194 H${cx + 22} z" class="f4 s4 sw"/>
+      box.innerHTML = `<svg viewBox="0 0 400 214" role="img" aria-label="Waga belkowa z otworami od 1 do 6 po obu stronach punktu podparcia. Lewa strona: ${opis(L)}. Prawa strona: ${opis(R)}. Belka ${stan}.">
+        <path d="M${cx},${cy} L${cx - 22},208 H${cx + 22} z" class="f4 s4 sw"/>
         <g transform="rotate(${ang.toFixed(2)} ${cx} ${cy})"><rect x="${cx - 184}" y="${cy - 6}" width="368" height="12" rx="4" class="f3 s3 sw"/>${holes}</g>
         <circle cx="${cx}" cy="${cy}" r="5" class="bg ln sw"/>
         ${hang}
@@ -1459,42 +1460,55 @@ window.WIDGETS = (() => {
       out.innerHTML = zrown ? '⚖️ Równowaga! Belka stoi poziomo.' : ml === mr ? 'Zawieś ciężarki.' : ml > mr ? '⬅️ Belka przechyla się w lewo.' : '➡️ Belka przechyla się w prawo.';
       if (zrown) {
         const key = `${opis(L)}|${opis(R)}`;
-        if (!log.some((r) => r.key === key)) log.push({ key, L: { ...L }, R: { ...R } });
+        if (!log.some((r) => r.key === key)) log.push({ key, L: { ...L }, R: { ...R }, inne: opis(L) !== opis(R) });
         if (tryb === 'zadanie') out.innerHTML += ' <span class="muted">Spróbuj zrównoważyć inaczej albo weź następne zadanie.</span>';
       }
-      el.querySelector('#wgrule').disabled = log.length < 2 || rule;
-      el.querySelectorAll('#wgL .btn').forEach((b) => (b.disabled = tryb === 'zadanie' || (L[b.dataset.k] || 0) >= MAX));
-      el.querySelectorAll('#wgR .btn').forEach((b) => (b.disabled = (R[b.dataset.k] || 0) >= MAX));
+      el.querySelector('#wgrule').disabled = log.filter((r) => r.inne).length < 2 || rule; // lustrzane układy nie pokazują reguły
+      el.querySelector('#wgback').disabled = !hist.length;
+      el.querySelectorAll('#wgL .btn').forEach((b) => (b.disabled = (L[b.dataset.k] || 0) >= MAX));
+      // w zadaniu otwór zajęty po lewej jest po prawej zablokowany – inaczej wystarczyłoby skopiować lewą stronę
+      el.querySelectorAll('#wgR .btn').forEach((b) => (b.disabled = (R[b.dataset.k] || 0) >= MAX || (tryb === 'zadanie' && !!L[b.dataset.k])));
       renderLog();
     }
     function renderLog() {
       el.querySelector('.mlog').innerHTML = log.length ? `<table class="worksheet"><tr><th>Lewa strona</th><th>Prawa strona</th>${rule ? '<th>Lewa: ciężarki × otwór</th><th>Prawa: ciężarki × otwór</th>' : ''}</tr>
         ${log.slice(-6).map((r) => `<tr><td>${opis(r.L)}</td><td>${opis(r.R)}</td>${rule ? `<td>${iloczyn(r.L)}</td><td>${iloczyn(r.R)}</td>` : ''}</tr>`).join('')}</table>
-        <p class="muted">${rule ? 'Widzisz? Przy równowadze ciężarki × otwór dają po obu stronach tyle samo.' : 'Tabela równowag – zapisuje się sama. Po dwóch wpisach możesz odkryć regułę.'}</p>` : '';
+        <p class="muted">${rule ? 'Widzisz? Przy równowadze ciężarki × otwór dają po obu stronach tyle samo.' : 'Tabela równowag – zapisuje się sama. Po dwóch równowagach z różnymi układami możesz sprawdzić regułę.'}</p>` : '';
     }
     function zadanie() {
       L = { ...ZAD[nr % ZAD.length] };
       R = {};
+      hist = [];
       const [k, n] = Object.entries(L)[0];
-      el.querySelector('.wg-zad').innerHTML = `<b>Zadanie ${(nr % ZAD.length) + 1}:</b> po lewej ${n} ${word(+n)} w otworze ${k}. Zawieś ciężarki po prawej tak, żeby belka stała poziomo.`;
+      el.querySelector('.wg-zad').innerHTML = `<b>Zadanie ${(nr % ZAD.length) + 1}:</b> po lewej ${n} ${word(+n)} w otworze ${k}. Zrównoważ belkę, ale po prawej użyj <b>innych otworów</b> niż ${k}.`;
       draw();
     }
     function setTryb(t) {
       tryb = t;
       el.querySelectorAll('[data-t]').forEach((b) => { b.classList.toggle('primary', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
       el.querySelector('#wgnext').hidden = t !== 'zadanie';
+      el.querySelector('#wgL').hidden = t === 'zadanie';
       if (t === 'zadanie') zadanie();
-      else { L = {}; R = {}; el.querySelector('.wg-zad').innerHTML = 'Wieszaj ciężarki po obu stronach i szukaj równowagi.'; draw(); }
+      else { L = {}; R = {}; hist = []; el.querySelector('.wg-zad').innerHTML = 'Wieszaj ciężarki po obu stronach i szukaj równowagi.'; draw(); }
     }
     el.querySelectorAll('.wg-side .btn').forEach((b) => (b.onclick = () => {
       const S = b.dataset.s === 'L' ? L : R;
       S[b.dataset.k] = (S[b.dataset.k] || 0) + 1;
+      hist.push([b.dataset.s, b.dataset.k]);
       draw();
-      if (b.disabled) b.parentElement.querySelector('.btn:not(:disabled)')?.focus();
+      if (b.disabled) el.querySelector('#wgback').focus(); // pełny otwór – fokus na „Cofnij”, a nie na inny otwór
     }));
-    el.querySelector('#wgclr').onclick = () => { R = {}; if (tryb === 'swobodnie') L = {}; draw(); };
+    el.querySelector('#wgback').onclick = () => {
+      const [s, k] = hist.pop();
+      const S = s === 'L' ? L : R;
+      S[k] -= 1;
+      if (!S[k]) delete S[k];
+      draw();
+      if (!hist.length) el.querySelector('#wgclr').focus();
+    };
+    el.querySelector('#wgclr').onclick = () => { R = {}; hist = []; if (tryb === 'swobodnie') L = {}; draw(); };
     el.querySelector('#wgnext').onclick = () => { nr++; zadanie(); };
-    el.querySelector('#wgrule').onclick = () => { rule = true; draw(); };
+    el.querySelector('#wgrule').onclick = () => { rule = true; draw(); el.querySelector('.mlog').focus(); };
     el.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => setTryb(b.dataset.t)));
     setTryb(tryb);
   }
@@ -1511,20 +1525,21 @@ window.WIDGETS = (() => {
     const st = { a: p.fixed ? '-' : p.a || '-', b: p.fixed ? '+' : p.b || '+', mid: p.mid || mids[0] };
     let guess = null;
     const trials = [];
-    const grp = (k, label) => `<div class="controls obset" data-g="${k}"><span>${label}</span>${['+', '-', '0'].map((v) => `<button class="btn" data-k="${k}" data-v="${v}">${POL[v]}</button>`).join('')}</div>`;
+    const grp = (k, label) => `<div class="controls obset" data-g="${k}" role="group" aria-label="${label}"><span>${label}</span>${['+', '-', '0'].map((v) => `<button class="btn" data-k="${k}" data-v="${v}">${POL[v]}</button>`).join('')}</div>`;
     el.innerHTML = `${p.fixed ? '' : grp('a', 'Przewód od gwintu:') + grp('b', 'Przewód od stopki:')}
-      <div class="controls obset"><label>W przerwie: <select id="obmid">${mids.map((m) => `<option value="${m}">${O.mid[m].label || 'zwykły przewód'}</option>`).join('')}</select></label></div>
+      <div class="controls obset"><label>Po drodze jest: <select id="obmid" class="obsel">${mids.map((m) => `<option value="${m}">${O.mid[m].label || 'zwykły przewód'}</option>`).join('')}</select></label></div>
       <div class="svgbox"></div>
-      <div class="controls obguess"><span>Przewiduj:</span><button class="btn" data-p="1">💡 zaświeci</button><button class="btn" data-p="0">🌑 nie zaświeci</button></div>
-      <div class="readout" aria-live="polite"></div><div class="mlog"></div>`;
+      <div class="controls obguess" role="group" aria-label="Przewiduj"><span>Przewiduj:</span><button class="btn" data-p="1">💡 zaświeci</button><button class="btn" data-p="0">❌ nie zaświeci</button></div>
+      <div class="readout" aria-live="polite" tabindex="-1"></div><div class="mlog"></div>`;
     const box = el.querySelector('.svgbox');
     const out = el.querySelector('.readout');
     const sel = el.querySelector('#obmid');
     sel.value = st.mid;
     function why() {
       const m = O.mid[st.mid];
+      if (st.a === '0' && st.b === '0') return 'Oba przewody niczego nie dotykają – bateria nie jest w pętli.';
       if (st.a === '0' || st.b === '0') return 'Jeden przewód niczego nie dotyka – pętla nie jest zamknięta.';
-      if (st.a === st.b) return `Oba przewody są przy ${st.a === '+' ? 'plusie' : 'minusie'} – prąd nie ma drogi do drugiego bieguna.`;
+      if (st.a === st.b) return `Oba przewody są przy ${st.a === '+' ? 'plusie' : 'minusie'} – a do drugiego bieguna nic nie dochodzi.`;
       if (st.mid === 'wyl-off') return 'Wyłącznik jest wyłączony – zrobił przerwę w pętli.';
       if (st.mid === 'przerwa') return 'W pętli jest przerwa – a powietrze nie przewodzi prądu.';
       if (!m.cond) return `${m.label[0].toUpperCase() + m.label.slice(1)} to izolator – nie przepuszcza prądu.`;
@@ -1543,9 +1558,9 @@ window.WIDGETS = (() => {
       draw();
     }
     function renderLog() {
-      el.querySelector('.mlog').innerHTML = trials.length ? `<table class="worksheet"><tr>${p.fixed ? '' : '<th>Gwint</th><th>Stopka</th>'}<th>W przerwie</th><th>Przewiduję</th><th>Wynik</th></tr>
-        ${trials.slice(-6).map((t) => `<tr>${p.fixed ? '' : `<td>${POL[t.a]}</td><td>${POL[t.b]}</td>`}<td>${O.mid[t.mid].label || 'przewód'}</td><td>${t.g ? '💡' : '🌑'}</td><td>${t.r ? '💡' : '🌑'}${t.g === t.r ? ' ✅' : ''}</td></tr>`).join('')}</table>
-        <p class="muted">💡 świeci · 🌑 nie świeci</p>` : '';
+      el.querySelector('.mlog').innerHTML = trials.length ? `<table class="worksheet"><tr>${p.fixed ? '' : '<th>Gwint</th><th>Stopka</th>'}<th>Po drodze</th><th>Przewiduję</th><th>Wynik</th></tr>
+        ${trials.slice(-6).map((t) => `<tr>${p.fixed ? '' : `<td>${POL[t.a]}</td><td>${POL[t.b]}</td>`}<td>${O.mid[t.mid].label || 'przewód'}</td><td>${t.g ? '💡' : '❌'}</td><td>${t.r ? '💡' : '❌'}${t.g === t.r ? ' ✅' : ''}</td></tr>`).join('')}</table>
+        <p class="muted">💡 świeci · ❌ nie świeci</p>` : '';
     }
     el.querySelectorAll('.obset .btn').forEach((b) => (b.onclick = () => { st[b.dataset.k] = b.dataset.v; reset(); }));
     sel.onchange = () => { st.mid = sel.value; reset(); };
@@ -1554,8 +1569,9 @@ window.WIDGETS = (() => {
       guess = b.dataset.p === '1';
       const r = O.lit(st.a, st.b, st.mid);
       trials.push({ a: st.a, b: st.b, mid: st.mid, g: guess, r });
-      out.innerHTML = `${guess === r ? '✅ Dobrze przewidziane!' : '🤔 Wyszło inaczej – to też odkrycie!'} ${r ? '💡 Świeci.' : '🌑 Nie świeci.'} ${why()} <span class="muted">Zmień coś i przewidź jeszcze raz.</span>`;
+      out.innerHTML = `${guess === r ? '✅ Dobrze przewidziane!' : '🤔 Wyszło inaczej – to też odkrycie!'} ${r ? '💡 Świeci.' : '❌ Nie świeci.'} ${why()} <span class="muted">Zmień coś i przewidź jeszcze raz.</span>`;
       el.querySelectorAll('.obguess .btn').forEach((x) => (x.disabled = true));
+      out.focus({ preventScroll: true }); // fokus na wynik – klawiatura nie wraca na początek strony
       draw();
       renderLog();
     }));

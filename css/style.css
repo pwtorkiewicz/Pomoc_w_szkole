@@ -434,3 +434,7 @@ details.report pre { white-space: pre-wrap; word-break: break-word; font: inheri
 .vis .ob-wezel { fill: var(--text); }
 .vis .ob-gruba { stroke-width: 6; }
 .widget .obset .controls span, .widget .obguess span { font-weight: 600; }
+.widget .obsel { font: inherit; padding: 9px 10px; min-height: 44px; border-radius: 10px; border: 1px solid var(--muted); background: var(--surface, var(--bg)); color: var(--text); }
+.widget .readout:focus, .widget .mlog:focus { outline: none; }
+.widget .wg-side { gap: 8px; } .widget .wg-side span { flex-basis: 100%; text-align: center; } .widget .wg-side .btn { margin: 0; padding: 10px 14px; }
+.widget .controls[hidden] { display: none; }

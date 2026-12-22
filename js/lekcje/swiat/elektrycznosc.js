@@ -169,7 +169,7 @@ window.LESSONS['elektrycznosc/obwod'] = [
       <p>Żaróweczka <b>nie</b> zaświeci, gdy przewód niczego nie dotyka, gdy oba przewody są przy <b>tym samym biegunie</b> albo gdy w pętli jest <b>przerwa</b>.</p>`,
     remember: 'Jeden przewód do plusa, drugi do minusa – i pętla bez przerwy.',
     hook: 'Dwa razy plus to jak dwa wejścia do sklepu bez wyjścia – prąd nie ma którędy wrócić.',
-    check: { q: 'Oba przewody od żaróweczki są przy minusie baterii. Czy żaróweczka zaświeci?', options: ['nie', 'tak'], answer: 0, explain: 'Prąd nie ma drogi do plusa – pętla nie jest zamknięta.' },
+    check: { q: 'Oba przewody od żaróweczki są przy minusie baterii. Czy żaróweczka zaświeci?', options: ['tak', 'nie'], answer: 1, explain: 'Do plusa nic nie dochodzi. Pętla musi iść od jednego bieguna do drugiego.' },
   },
   {
     title: 'Wyłącznik robi przerwę',
@@ -184,20 +184,20 @@ window.LESSONS['elektrycznosc/obwod'] = [
       <circle cx="280" cy="124" r="4" class="bg ln sw"/><circle cx="320" cy="124" r="4" class="bg ln sw"/>
       <g class="tx-s" text-anchor="middle"><text x="100" y="156">pętla zamknięta</text><text x="300" y="148">przerwa – powietrze</text><text x="300" y="166">nie przewodzi</text></g>
     </svg>`,
-    text: `<p><b>Wyłącznik</b> robi albo zamyka <b>przerwę</b> w pętli. Włączony – metal łączy dwa styki, prąd płynie, żaróweczka świeci. Wyłączony – w przerwie jest <b>powietrze</b>, a ono nie przewodzi prądu.</p>
-      <p>Wyłączniki bywają różne: przyciski, suwaki, przełączniki z klapką. W Japonii dzieci budują własny przełącznik.</p>`,
+    text: `<p><b>Wyłącznik</b> robi albo zamyka <b>przerwę</b> w pętli. Włączony – metalowe części się stykają, prąd płynie, żaróweczka świeci. Wyłączony – w przerwie jest <b>powietrze</b>, a ono nie przewodzi prądu.</p>
+      <p>Wyłączniki bywają różne: przyciski, suwaki, przełączniki z klapką. Własny zbudujesz w zakładce 🛠️ Zrób.</p>`,
     remember: 'Wyłącznik otwiera i zamyka pętlę.',
     hook: 'Wyłącznik to most zwodzony: opuszczony – prąd przejeżdża, podniesiony – stop.',
-    check: { q: 'Wyłącznik jest wyłączony. Czy żaróweczka świeci?', options: ['nie – w pętli jest przerwa', 'tak – wyłącznik nic nie zmienia'], answer: 0, explain: 'Wyłączony wyłącznik robi przerwę, więc prąd nie płynie.' },
+    check: { q: 'Wyłącznik jest wyłączony. Czy żaróweczka świeci?', options: ['tak – wyłącznik nic nie zmienia', 'nie – w pętli jest przerwa'], answer: 1, explain: 'Wyłączony wyłącznik robi przerwę, więc prąd nie płynie.' },
   },
   {
     title: 'Przewodnik czy izolator?',
     widget: { type: 'obwod', fixed: true, mids: ['spinacz', 'gumka', 'folia', 'patyczek', 'lyzka', 'plastik', 'szklo'] },
     text: `<p>Japońscy trzecioklasiści wkładają w przerwę obwodu różne rzeczy i zapisują wyniki w tabeli. Sprawdź i ty!</p>
-      <p><b>Przewodnik</b> przepuszcza prąd – to <b>wszystkie metale</b>. <b>Izolator</b> nie przepuszcza – np. plastik, guma, drewno, szkło. Dlatego kabel ma w środku metalowy drut, a na zewnątrz plastikową albo gumową osłonkę.</p>`,
+      <p><b>Przewodnik</b> przepuszcza prąd – należą do nich <b>wszystkie metale</b>, a także np. grafit. <b>Izolator</b> nie przepuszcza – np. plastik, guma, drewno, szkło. Dlatego kabel ma w środku metalowy drut, a na zewnątrz plastikową albo gumową osłonkę.</p>`,
     remember: 'Metale przewodzą prąd. Plastik, guma, drewno i szkło – nie.',
     hook: 'Metal to „autostrada” dla prądu, a plastik – „zamknięta brama”.',
-    check: { q: 'Która rzecz zamknie pętlę i zapali żaróweczkę?', options: ['stalowy spinacz', 'drewniany patyczek', 'gumka do mazania'], answer: 0, explain: 'Spinacz jest ze stali, a wszystkie metale przewodzą prąd.' },
+    check: { q: 'Która rzecz zamknie pętlę i zapali żaróweczkę?', options: ['drewniany patyczek', 'gumka do mazania', 'stalowy spinacz'], answer: 2, explain: 'Spinacz jest ze stali, a wszystkie metale przewodzą prąd.' },
   },
   {
     title: 'Nie świeci? Szukaj błędu – bezpiecznie',
@@ -219,10 +219,10 @@ window.LESSONS['elektrycznosc/obwod'] = [
       <text x="200" y="217" class="tx-b" text-anchor="middle">⚠️ Tylko bateria 1,5 V i dorosły obok</text>
       <text x="200" y="238" class="tx-s" text-anchor="middle">Nigdy gniazdko w ścianie!</text>
     </svg>`,
-    text: `<p>Lekcje z Anglii (Oak) radzą: gdy obwód nie działa, sprawdzaj <b>po kolei</b> i zmieniaj <b>jedną rzecz naraz</b> – tak pracuje elektryk.</p>
+    text: `<p>Lekcje z Anglii (Oak) radzą: gdy obwód nie działa, sprawdzaj <b>po kolei</b> i zmieniaj <b>jedną rzecz naraz</b>. Zanim coś zmienisz – wyjmij baterię.</p>
       <p>Bezpiecznie: tylko <b>bateria 1,5 V</b> i dorosły obok. <b>Nigdy gniazdko</b> – prąd z gniazdka jest groźny dla życia. Nie łącz plusa z minusem samym przewodem – bateria i przewód się grzeją.</p>`,
     remember: 'Szukaj błędu po kolei. Tylko bateria – nigdy gniazdko.',
-    hook: 'Elektryk jak detektyw: jeden ślad naraz.',
+    hook: 'Bądź jak detektyw: jeden ślad naraz.',
     check: { q: 'Żaróweczka nie świeci. Co robisz?', options: ['sprawdzam po kolei, zmieniam jedną rzecz naraz', 'podłączam obwód do gniazdka w ścianie'], answer: 0, explain: 'Szukasz błędu po kolei. Gniazdka nigdy nie używasz – to groźne.' },
   },
 ];
