@@ -28,7 +28,7 @@ Cel (decyzja rodzica, 14.11.2026): dzieci poznają to, czego uczą się ich rów
 | Wątek (id przedmiotu) | Działy – od najłatwiejszego (✅ zrobione) |
 |---|---|
 | 🔢 Liczenie po świecie (`liczenie`) | ✅ Tabliczka mnożenia do 12 × 12 (🌱 8–10 lat, Anglia) · ✅ Soroban – japońskie liczydło (🌱 8–10 lat, Japonia kl. 3–4; standard różnicy 17.11) · [ ] 4 kroki rozwiązywania zadań – Pólya (🌿, Singapur) |
-| ⚙️ Maszyny i konstrukcje (`maszyny`) | [ ] Huśtawka i równowaga (🌱, Bawaria, Korea) · ✅ Mechanizmy: dźwignia, krążek, koła zębate, krzywka (🌿 9–12 lat, Anglia) · ✅ Mosty i trójkąty (🌿 9–11 lat, Bawaria, Anglia, Szwajcaria – Lehrplan 21; standard różnicy 16.11) · [ ] Pojazd: napęd, kierownica, hamulec (🌿, Korea) · [ ] Maszyny proste i złota reguła mechaniki (🌳, Szwajcaria, Anglia) |
+| ⚙️ Maszyny i konstrukcje (`maszyny`) | [ ] Huśtawka i równowaga (🌱, Bawaria, Korea) · ✅ Mechanizmy: dźwignia, równia, klin, krążek, koła zębate, krzywka (🌿 9–12 lat, Anglia; rozszerzenie 22.12: Japonia, Szwajcaria – Lehrplan 21, Korea) · ✅ Mosty i trójkąty (🌿 9–11 lat, Bawaria, Anglia, Szwajcaria – Lehrplan 21; standard różnicy 16.11) · [ ] Pojazd: napęd, kierownica, hamulec (🌿, Korea) · [ ] Maszyny proste i złota reguła mechaniki (🌳, Szwajcaria, Anglia) |
 | ⚡ Elektryczność i sterowanie (`elektrycznosc`) | ✅ Magnesy (🌱 7–9 lat, Anglia, Japonia, Singapur; standard różnicy) · [ ] Czy żarówka się zaświeci? Obwód (🌱, Japonia, Anglia) · ✅ Obwody szeregowe i równoległe, elektromagnes (🌿 9–12 lat, Japonia, Singapur, Korea, Anglia, Szwajcaria – Lehrplan 21; wymaga: magnesy; standard różnicy 17.11) · [ ] Z czego jest robot (🌿, Estonia, Korea, Finlandia) · ✅ Czujniki i sterowanie (🌳 12–15 lat, Anglia, Japonia, Korea, Szwajcaria – Lehrplan 21, Estonia, Bawaria; wymaga: bramki; standard różnicy 16.11) |
 | 💻 Informacja i algorytmy (`informacja`) | [ ] Algorytm z warunkiem (🌱, Estonia, Australia) · [ ] Obrazek z zer i jedynek (🌿, USA) · [ ] Kody wykrywające błędy (🌿, Szwajcaria) · ✅ Logika i bramki logiczne (🌳 12–15 lat, Anglia) · ✅ Dodawanie dwójkowe i półsumator (🌳 12–15 lat, Bawaria – Realschule IT 2.7.1 i gimnazjum NT 7, Anglia KS3; wymaga: bramki; standard różnicy 17.11) · [ ] Wyszukiwanie binarne (🌳, Szwajcaria, Anglia) · [ ] Jak uczy się sztuczna inteligencja (🌳, Korea, Singapur) |
 | 🧪 Jak pracuje inżynier (`inzynier`) | [ ] Uczciwy test (🌱, Anglia, USA) · [ ] Proces projektowania: problem, kryteria, prototyp, test (🌿, USA NGSS, Australia) |
@@ -37,7 +37,7 @@ Cel (decyzja rodzica, 14.11.2026): dzieci poznają to, czego uczą się ich rów
 Przedmiot pojawia się w aplikacji dopiero z pierwszym działem (silnik nie pokazuje pustych przedmiotów – sprawdzarka zgłasza „przedmiot bez działów”). Rekomendowana kolejność z mapy (sekcja 8): najpierw magnesy, mosty i trójkąty, czujniki i sterowanie; potem soroban, obwody szeregowe i równoległe, półsumator.
 
 Rozszerzenia istniejących działów:
-- [ ] Mechanizmy: równia pochyła, klin, reguła równowagi dźwigni (krok lekcji).
+- [x] Mechanizmy: równia pochyła, klin, reguła równowagi dźwigni – zrobione 22.12.2026: ściąga (reguła równowagi – Japonia kl. 6, MEXT i komentarz 解説 s. 80–81; równia i klin – Lehrplan 21 NMG.5.1.f, Korea [4과01-04]; ramka „A w polskiej szkole?” – tekst obu podstaw), +9 fiszek, +16 pytań (1 dwuetapowe, bez mitu – brak źródła), infografika +3 karty, lekcja: krok 2 z widżetem `waga` (waga belkowa, tabela równowag, „Pokaż regułę”), nowy krok 6 „Równia pochyła i klin”. **Korekta mapy:** dźwignia jest w nowej podstawie (Dz.U. 2026 poz. 378) – fizyka kl. VII–VIII, wymaganie do wyboru; równia pochyła – przedszkole; w starej podstawie (2024/996) w szkole podstawowej nie ma ich wcale. Niezależnej recenzji jeszcze nie było.
 - [x] Bramki: XOR (Bawaria, Realschule IT: „Antivalenz”), światło schodowe z dwoma włącznikami – zrobione w dziale „Dodawanie dwójkowe i półsumator” (17.11.2026).
 
 Ustalenia z researchu:
@@ -116,6 +116,7 @@ Ustalenia z researchu:
 - 14–16.11.2026 – standard różnicy, zakładki „🛠️ Zrób”, „🔮 Przewiduj i wyjaśnij”, „👪 Dla rodzica”; Magnesy przebudowane i zrecenzowane.
 - 16.11.2026 – „🔁 Powtórka na dziś” (pilotaż); Mosty i trójkąty oraz Czujniki i sterowanie według standardu różnicy, po recenzji.
 - 16–17.11.2026 – tura 2: Soroban, Obwody szeregowe i równoległe z elektromagnesem, Dodawanie dwójkowe i półsumator.
+- 22.12.2026 – Mechanizmy rozszerzone: reguła równowagi dźwigni (widżet „waga belkowa”), równia pochyła, klin.
 
 ## Osobny temat: ścieżka niemiecka dla siostrzenicy
 

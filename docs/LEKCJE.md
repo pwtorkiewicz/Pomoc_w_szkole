@@ -62,6 +62,7 @@ window.LESSONS['<przedmiot>/<id działu>'] = [
 | `tabliczka` | `a`, `b` | a rzędów po b kropek, mnożenie i dzielenie (klasa 3) |
 | `monety` | `cel` (gr, opcjonalnie), `max` (gr), `start` | klikane monety i banknoty, suma w zł i gr; z `cel` – „odlicz kwotę” (klasa 3) |
 | `kalendarz` | `rok`, `miesiac`, `dzien` | miesiąc z dniami tygodnia, zapis daty, miesiąc cyframi rzymskimi (klasa 3) |
+| `waga` | `zadania` (opcjonalnie: lista `{ otwór: liczba ciężarków }` po lewej) | waga belkowa z otworami 1–6: zadania (lewa strona ustalona) i tryb swobodny, tabela równowag, przycisk „Pokaż regułę” – ciężarki × otwór (Świat, Mechanizmy) |
 
 ## Infografiki „🗺️ W pigułce”
 

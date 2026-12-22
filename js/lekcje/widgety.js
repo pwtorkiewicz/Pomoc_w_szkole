@@ -1395,5 +1395,109 @@ window.WIDGETS = (() => {
     setTryb(tryb);
   }
 
-  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody };
+  // --- Waga belkowa (ścieżka „Świat”, dział Mechanizmy): reguła równowagi dźwigni, jak japońska „てこ実験器” ---
+  // Otwory 1–6 po obu stronach, jednakowe ciężarki. Tryb „zadanie”: lewa strona ustalona (p.zadania), dziecko wiesza ciężarki po prawej.
+  // Tryb „swobodnie”: obie strony. Każda równowaga trafia do tabeli; po 2 wpisach można odkryć regułę (ciężarki × otwór).
+  // Belka przechyla się w stronę większej sumy (ciężarki × otwór) – model uproszczony: kąt tylko pokazuje kierunek.
+  function waga(el, p) {
+    const ZAD = p.zadania || [{ 3: 2 }, { 4: 3 }, { 6: 1 }, { 5: 2 }];
+    const MAX = 5; // 5 ciężarków w otworze mieści się w kadrze także przy przechyle
+    let tryb = 'zadanie';
+    let nr = 0;
+    let L = {};
+    let R = {};
+    let rule = false;
+    const log = [];
+    el.innerHTML = `<div class="controls"><button class="btn" data-t="zadanie">🎯 Zadania</button><button class="btn" data-t="swobodnie">🧪 Swobodnie</button></div>
+      <p class="wg-zad"></p>
+      <div class="svgbox"></div>
+      <div class="readout" aria-live="polite"></div>
+      <div class="controls wg-side" id="wgL"><span>Lewa strona – otwór:</span>${[1, 2, 3, 4, 5, 6].map((k) => `<button class="btn" data-s="L" data-k="${k}">${k}</button>`).join('')}</div>
+      <div class="controls wg-side" id="wgR"><span>Prawa strona – otwór:</span>${[1, 2, 3, 4, 5, 6].map((k) => `<button class="btn" data-s="R" data-k="${k}">${k}</button>`).join('')}</div>
+      <div class="controls"><button class="btn" id="wgclr">🧹 Zdejmij ciężarki</button><button class="btn" id="wgnext">➡️ Następne zadanie</button><button class="btn" id="wgrule" disabled>🔍 Pokaż regułę</button></div>
+      <div class="mlog"></div>`;
+    const box = el.querySelector('.svgbox');
+    const out = el.querySelector('.readout');
+    const sum = (S) => Object.entries(S).reduce((a, [k, n]) => a + k * n, 0);
+    const count = (S) => Object.values(S).reduce((a, n) => a + n, 0);
+    const opis = (S) => Object.keys(S).filter((k) => S[k]).sort((a, b) => a - b).map((k) => `${S[k]} w otw. ${k}`).join(' + ') || '–';
+    const iloczyn = (S) => { const ks = Object.keys(S).filter((k) => S[k]).sort((a, b) => a - b); return ks.length ? `${ks.map((k) => `${S[k]} × ${k}`).join(' + ')} = ${sum(S)}` : '0'; };
+    const word = (n) => (n === 1 ? 'ciężarek' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'ciężarki' : 'ciężarków');
+    function draw() {
+      const ml = sum(L);
+      const mr = sum(R);
+      const ang = Math.max(-12, Math.min(12, (mr - ml) * 1.5)); // dodatni = w prawo w dół
+      const rad = (ang * Math.PI) / 180;
+      const cx = 200;
+      const cy = 50;
+      const pt = (dx) => [cx + dx * Math.cos(rad), cy + dx * Math.sin(rad)];
+      let hang = '';
+      const side = (S, sgn, cls) => {
+        for (let k = 1; k <= 6; k++) {
+          const n = S[k] || 0;
+          if (!n) continue;
+          const [x, y] = pt(sgn * k * 28);
+          hang += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 18).toFixed(1)}" class="ln"/>`;
+          for (let i = 0; i < n; i++) hang += `<rect x="${(x - 9).toFixed(1)}" y="${(y + 18 + i * 13).toFixed(1)}" width="18" height="12" rx="3" class="${cls} sw"/>`;
+        }
+      };
+      side(L, -1, 'f1 s1');
+      side(R, 1, 'f2 s2');
+      let holes = '';
+      for (let k = 1; k <= 6; k++) {
+        holes += `<circle cx="${cx - k * 28}" cy="${cy}" r="3" class="bg ln"/><circle cx="${cx + k * 28}" cy="${cy}" r="3" class="bg ln"/>`;
+        holes += `<text x="${cx - k * 28}" y="${cy - 10}" class="tx-s" text-anchor="middle">${k}</text><text x="${cx + k * 28}" y="${cy - 10}" class="tx-s" text-anchor="middle">${k}</text>`;
+      }
+      const stan = ml === mr ? 'jest w równowadze' : ml > mr ? 'przechyla się w lewo' : 'przechyla się w prawo';
+      box.innerHTML = `<svg viewBox="0 0 400 200" role="img" aria-label="Waga belkowa z otworami od 1 do 6 po obu stronach punktu podparcia. Lewa strona: ${opis(L)}. Prawa strona: ${opis(R)}. Belka ${stan}.">
+        <path d="M${cx},${cy} L${cx - 22},194 H${cx + 22} z" class="f4 s4 sw"/>
+        <g transform="rotate(${ang.toFixed(2)} ${cx} ${cy})"><rect x="${cx - 184}" y="${cy - 6}" width="368" height="12" rx="4" class="f3 s3 sw"/>${holes}</g>
+        <circle cx="${cx}" cy="${cy}" r="5" class="bg ln sw"/>
+        ${hang}
+      </svg>`;
+      const zrown = ml === mr && ml > 0;
+      out.innerHTML = zrown ? '⚖️ Równowaga! Belka stoi poziomo.' : ml === mr ? 'Zawieś ciężarki.' : ml > mr ? '⬅️ Belka przechyla się w lewo.' : '➡️ Belka przechyla się w prawo.';
+      if (zrown) {
+        const key = `${opis(L)}|${opis(R)}`;
+        if (!log.some((r) => r.key === key)) log.push({ key, L: { ...L }, R: { ...R } });
+        if (tryb === 'zadanie') out.innerHTML += ' <span class="muted">Spróbuj zrównoważyć inaczej albo weź następne zadanie.</span>';
+      }
+      el.querySelector('#wgrule').disabled = log.length < 2 || rule;
+      el.querySelectorAll('#wgL .btn').forEach((b) => (b.disabled = tryb === 'zadanie' || (L[b.dataset.k] || 0) >= MAX));
+      el.querySelectorAll('#wgR .btn').forEach((b) => (b.disabled = (R[b.dataset.k] || 0) >= MAX));
+      renderLog();
+    }
+    function renderLog() {
+      el.querySelector('.mlog').innerHTML = log.length ? `<table class="worksheet"><tr><th>Lewa strona</th><th>Prawa strona</th>${rule ? '<th>Lewa: ciężarki × otwór</th><th>Prawa: ciężarki × otwór</th>' : ''}</tr>
+        ${log.slice(-6).map((r) => `<tr><td>${opis(r.L)}</td><td>${opis(r.R)}</td>${rule ? `<td>${iloczyn(r.L)}</td><td>${iloczyn(r.R)}</td>` : ''}</tr>`).join('')}</table>
+        <p class="muted">${rule ? 'Widzisz? Przy równowadze ciężarki × otwór dają po obu stronach tyle samo.' : 'Tabela równowag – zapisuje się sama. Po dwóch wpisach możesz odkryć regułę.'}</p>` : '';
+    }
+    function zadanie() {
+      L = { ...ZAD[nr % ZAD.length] };
+      R = {};
+      const [k, n] = Object.entries(L)[0];
+      el.querySelector('.wg-zad').innerHTML = `<b>Zadanie ${(nr % ZAD.length) + 1}:</b> po lewej ${n} ${word(+n)} w otworze ${k}. Zawieś ciężarki po prawej tak, żeby belka stała poziomo.`;
+      draw();
+    }
+    function setTryb(t) {
+      tryb = t;
+      el.querySelectorAll('[data-t]').forEach((b) => { b.classList.toggle('primary', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+      el.querySelector('#wgnext').hidden = t !== 'zadanie';
+      if (t === 'zadanie') zadanie();
+      else { L = {}; R = {}; el.querySelector('.wg-zad').innerHTML = 'Wieszaj ciężarki po obu stronach i szukaj równowagi.'; draw(); }
+    }
+    el.querySelectorAll('.wg-side .btn').forEach((b) => (b.onclick = () => {
+      const S = b.dataset.s === 'L' ? L : R;
+      S[b.dataset.k] = (S[b.dataset.k] || 0) + 1;
+      draw();
+      if (b.disabled) b.parentElement.querySelector('.btn:not(:disabled)')?.focus();
+    }));
+    el.querySelector('#wgclr').onclick = () => { R = {}; if (tryb === 'swobodnie') L = {}; draw(); };
+    el.querySelector('#wgnext').onclick = () => { nr++; zadanie(); };
+    el.querySelector('#wgrule').onclick = () => { rule = true; draw(); };
+    el.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => setTryb(b.dataset.t)));
+    setTryb(tryb);
+  }
+
+  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga };
 })();

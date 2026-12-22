@@ -19,31 +19,18 @@ window.LESSONS['maszyny/mechanizmy'] = [
       <g class="tx-b"><text x="22" y="104">🪨 dźwignia</text><text x="217" y="104">🪣 krążek</text><text x="22" y="176">⚙️ koła zębate</text><text x="217" y="176">🥚 krzywka</text></g>
     </svg>`,
     text: `<p>W Anglii dzieci w wieku 7–11 lat mają przedmiot <b>design and technology</b> – „projektowanie i technika”. Projektują i budują np. zabawki, które się ruszają.</p>
-      <p>Poznają przy tym <b>mechanizmy</b> – części maszyn, które zmieniają ruch albo siłę. Poznasz je i ty!</p>`,
+      <p>Poznają przy tym <b>mechanizmy</b> – części maszyn, które zmieniają ruch albo siłę. Dźwignię, równię pochyłą i klin poznają też dzieci w Szwajcarii, dźwignię i równię – w Korei, a regułę równowagi dźwigni – w Japonii. Poznasz je i ty!</p>`,
     remember: 'Mechanizm to część maszyny, która zmienia ruch albo siłę.',
     hook: 'Mechanizm to „sprytny pomocnik”: robi tak, żeby praca była łatwiejsza.',
   },
   {
-    title: 'Dźwignia – długie ramię pomaga',
-    svg: `<svg viewBox="0 0 400 200" role="img" aria-label="Dźwignia: długi drąg leży na trójkątnym punkcie podparcia. Po lewej, blisko punktu podparcia, ciężki kamień – krótkie ramię. Po prawej, daleko, ręka naciska w dół małą siłą – długie ramię">
-      <defs><marker id="a-swm-2" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="t2"/></marker></defs>
-      <path d="M20,150 H390" class="ln-thin"/>
-      <path d="M110,148 L95,150 L125,150 z" class="ln"/>
-      <path d="M96,150 L110,120 L124,150 z" class="f4 s4 sw"/>
-      <rect x="20" y="104" width="370" height="12" rx="4" transform="rotate(-4 110 110)" class="f2 s2"/>
-      <ellipse cx="50" cy="88" rx="34" ry="22" class="f1 s1 sw"/>
-      <text x="50" y="94" class="tx-s" text-anchor="middle">kamień</text>
-      <path d="M370,40 L370,82" class="ln sw" marker-end="url(#a-swm-2)"/>
-      <text x="300" y="34" class="tx-s">mała siła</text>
-      <g class="ln-thin"><path d="M50,170 H108"/><path d="M112,170 H370"/></g>
-      <g class="tx-s" text-anchor="middle"><text x="80" y="190">krótkie ramię</text><text x="240" y="190">długie ramię</text></g>
-      <text x="134" y="140" class="tx-s">punkt podparcia</text>
-    </svg>`,
-    text: `<p><b>Dźwignia</b> to sztywny drąg, który obraca się wokół <b>punktu podparcia</b>. Odległość od punktu podparcia do miejsca, gdzie działa siła, to <b>ramię</b>.</p>
-      <p>Naciskaj daleko od punktu podparcia – wtedy <b>mała siła</b> podniesie <b>duży ciężar</b>. Coś za coś: koniec drąga przesuwasz na dłuższej drodze.</p>`,
-    remember: 'Im dłuższe ramię, tym mniejsza siła.',
+    title: 'Dźwignia i waga belkowa',
+    widget: { type: 'waga' },
+    text: `<p><b>Dźwignia</b> to sztywny drąg, który obraca się wokół <b>punktu podparcia</b>. Odległość od punktu podparcia to <b>ramię</b>. Im dłuższe ramię, tym <b>mniejsza siła</b> wystarczy – ale koniec drąga przesuwasz na dłuższej drodze.</p>
+      <p><b>Waga belkowa</b> to też dźwignia. Japońskie dzieci w 6. klasie szukają na niej <b>reguły równowagi</b>. Zrównoważ belkę kilka razy na różne sposoby i porównaj wpisy w tabeli.</p>`,
+    remember: 'Im dłuższe ramię, tym mniejsza siła. Równowaga: ciężarki × odległość – po obu stronach tyle samo.',
     hook: 'Huśtawka-ważka: mały brat podniesie tatę, jeśli usiądzie bardzo daleko, a tata – blisko środka.',
-    check: { q: 'Gdzie nacisnąć drąg, żeby podnieść kamień jak najmniejszą siłą?', options: ['daleko od punktu podparcia', 'blisko punktu podparcia'], answer: 0, explain: 'Im dłuższe ramię, tym mniejszej siły potrzebujesz.' },
+    check: { q: 'Po lewej wiszą 3 ciężarki w otworze 2. Ile takich samych ciężarków w otworze 6 po prawej da równowagę?', options: ['1', '2', '3'], answer: 0, explain: 'Po lewej: 3 × 2 = 6. Po prawej: 1 × 6 = 6 – tyle samo.' },
   },
   {
     title: 'Krążek – ciągniesz w dół, wiadro jedzie w górę',
@@ -108,6 +95,37 @@ window.LESSONS['maszyny/mechanizmy'] = [
       <p>Gdy krzywka się obraca, jej „czubek” raz podnosi popychacz, a raz pozwala mu opaść. Tak <b>ruch obrotowy</b> zmienia się w <b>ruch w górę i w dół</b> – i powtarza się przy każdym obrocie.</p>`,
     remember: 'Krzywka zamienia obrót w ruch w górę i w dół.',
     hook: 'Krzywka to „podskakiwacz”: kręcisz korbką, a figurka na górze podskakuje.',
+  },
+  {
+    title: 'Równia pochyła i klin',
+    svg: `<svg viewBox="0 0 400 310" role="img" aria-label="U góry dwie równie pochyłe na tę samą wysokość. Krótka i stroma: większa siła. Długa i łagodna: mniejsza siła, ale dłuższa droga. Na dole klin wbity w polano: młotek uderza w klin z góry, a klin rozpycha drewno na boki">
+      <defs><marker id="a-swm-6" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="t2"/></marker></defs>
+      <text x="14" y="24" class="tx-b">Równia pochyła</text>
+      <path d="M100,70 H380" class="dash"/>
+      <text x="240" y="62" class="tx-s" text-anchor="middle">ta sama wysokość</text>
+      <path d="M20,130 H100 V70 z" class="f3 s3 sw"/>
+      <path d="M150,130 H380 V70 z" class="f3 s3 sw"/>
+      <rect x="50" y="82" width="20" height="18" rx="2" transform="rotate(-36.87 60 100)" class="f2 s2 sw"/>
+      <rect x="253" y="80" width="24" height="20" rx="2" transform="rotate(-14.6 265 100)" class="f2 s2 sw"/>
+      <path d="M44,84 L76,60" class="ln sw" marker-end="url(#a-swm-6)"/>
+      <path d="M254,76 L274,71" class="ln sw" marker-end="url(#a-swm-6)"/>
+      <g class="tx-s" text-anchor="middle"><text x="60" y="150">krótka, stroma:</text><text x="60" y="166">większa siła</text><text x="265" y="150">długa, łagodna: mniejsza siła,</text><text x="265" y="166">ale dłuższa droga</text></g>
+      <path d="M10,178 H390" class="ln-thin"/>
+      <text x="14" y="210" class="tx-b">Klin</text>
+      <g class="tx-s"><text x="14" y="236">uderzasz z góry –</text><text x="14" y="254">klin rozpycha</text><text x="14" y="272">drewno na boki</text></g>
+      <rect x="150" y="242" width="180" height="60" rx="8" class="f2 s2 sw"/>
+      <path d="M240,292 V302" class="dash"/>
+      <path d="M212,214 H268 L240,292 z" class="f4 s4 sw"/>
+      <path d="M240,184 V210" class="ln sw" marker-end="url(#a-swm-6)"/>
+      <text x="252" y="200" class="tx-s">uderzenie</text>
+      <path d="M226,262 L188,274" class="ln sw" marker-end="url(#a-swm-6)"/>
+      <path d="M254,262 L292,274" class="ln sw" marker-end="url(#a-swm-6)"/>
+    </svg>`,
+    text: `<p><b>Równia pochyła</b> to pochylona powierzchnia, np. podjazd. Na tę samą wysokość wciągniesz skrzynię <b>mniejszą siłą</b> po dłuższej, łagodniejszej równi – ale na <b>dłuższej drodze</b>.</p>
+      <p><b>Klin</b> to dwie równie pochyłe złączone podstawami. Uderzasz w niego z góry, a on <b>rozpycha</b> drewno <b>na boki</b>. Tak działa ostrze siekiery i noża. W Szwajcarii dzieci w klasach 3–6 szukają klina i równi w prawdziwych maszynach i budowlach.</p>`,
+    remember: 'Równia: dłuższa i łagodniejsza – mniejsza siła, dłuższa droga. Klin rozpycha na boki.',
+    hook: 'Podjazd przy schodach to „schody bez stopni”: dłuższa droga, ale wózek pcha się lżej.',
+    check: { q: 'Którą deską łatwiej wepchnąć skrzynię na tę samą półkę (bez liczenia tarcia)?', options: ['dłuższą, mniej stromą', 'krótszą, bardziej stromą'], answer: 0, explain: 'Po dłuższej, łagodniejszej równi potrzeba mniejszej siły – ale skrzynia jedzie dłuższą drogą.' },
   },
 ];
 
