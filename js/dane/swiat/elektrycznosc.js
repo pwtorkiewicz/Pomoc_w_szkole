@@ -10,6 +10,46 @@
   const JP_WIEK = 'wiek uczniów w Japonii – strona MEXT „就学義務とは” (obowiązek szkolny): szkoła podstawowa od początku roku szkolnego po ukończeniu 6 lat do końca roku, w którym dziecko kończy 12 lat, gimnazjum – do końca roku, w którym kończy 15 lat (art. 17 ustawy o edukacji szkolnej), sprawdzone 14.11.2026';
   const TF = ['Prawda', 'Fałsz'];
 
+  // Rysunek prostego obwodu (dział „Czy żarówka się zaświeci?”): bateria na dole (minus po lewej, plus po prawej), żaróweczka u góry.
+  // a – dokąd idzie przewód od gwintu żaróweczki, b – od stopki: '+', '-' albo '0' (nigdzie); mid – co jest w przerwie przewodu b.
+  // lit: true/false – rysuj świecącą albo zgaszoną żaróweczkę; bez lit – zgaszona (w pytaniach rysunek nie zdradza odpowiedzi).
+  // Używa go też widżet „obwod” (js/lekcje/widgety.js) przez window.SW_OBWOD.
+  const OB_MID = {
+    drut: { label: '', cond: true }, 'wyl-on': { label: 'wyłącznik włączony', cond: true }, 'wyl-off': { label: 'wyłącznik wyłączony', cond: false },
+    przerwa: { label: 'przerwa – nic', cond: false }, spinacz: { label: 'stalowy spinacz', cond: true, metal: true }, folia: { label: 'folia aluminiowa', cond: true, metal: true },
+    lyzka: { label: 'metalowa łyżeczka', cond: true, metal: true }, gumka: { label: 'gumka do mazania', cond: false }, patyczek: { label: 'drewniany patyczek', cond: false },
+    plastik: { label: 'plastikowa łyżeczka', cond: false }, szklo: { label: 'szklana kulka', cond: false },
+  };
+  const OB_LIT = (a, b, mid) => a !== '0' && b !== '0' && a !== b && OB_MID[mid].cond;
+  function OB(a, b, mid, lit) {
+    const m = OB_MID[mid];
+    const pol = { '+': 'do plusa baterii', '-': 'do minusa baterii', 0: 'nigdzie – jego koniec niczego nie dotyka' };
+    const A = { '-': 'M158,78 H70 V187 H110', '+': 'M158,78 H70 V8 H322 V187 H218', 0: 'M158,78 H70 V140' }[a];
+    const B2 = { '+': 'M276,130 H300 V187 H218', '-': 'M276,130 H300 V214 H92 V187 H110', 0: 'M276,130 H300 V160' }[b];
+    let midSvg = '';
+    let B1 = 'M170,95 V130 H216';
+    if (mid === 'drut') B1 = 'M170,95 V130 H276';
+    else if (mid === 'wyl-on' || mid === 'wyl-off' || mid === 'przerwa') {
+      B1 = 'M170,95 V130 H228';
+      midSvg = `<path d="M264,130 H276" class="ln sw"/><circle cx="228" cy="130" r="4" class="bg ln sw"/><circle cx="264" cy="130" r="4" class="bg ln sw"/>`
+        + (mid === 'wyl-on' ? '<path d="M228,130 H264" class="ln sw"/>' : mid === 'wyl-off' ? '<path d="M228,130 L260,110" class="ln sw"/>' : '');
+    } else midSvg = `<rect x="216" y="120" width="60" height="20" rx="5" class="${m.metal ? 'f5 s5' : 'f3 s3'} sw"/>`;
+    const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4" class="bg ln sw"/>`;
+    const rays = lit ? '<g class="ln sw"><path d="M140,30 L132,24"/><path d="M200,30 L208,24"/><path d="M134,50 H124"/><path d="M206,50 H216"/></g>' : '';
+    const label = `Bateria leży na dole: minus po lewej, plus po prawej. U góry żaróweczka. Przewód od metalowego gwintu żaróweczki idzie ${pol[a]}. Przewód od metalowej stopki żaróweczki idzie ${pol[b]}${mid === 'drut' ? '' : `, a po drodze jest: ${m.label}`}.${lit == null ? '' : lit ? ' Żaróweczka świeci.' : ' Żaróweczka nie świeci.'}`;
+    return `<svg viewBox="0 0 360 240" role="img" aria-label="${label}">
+      <path d="${A}" class="ln sw" fill="none"/>${a === '0' ? dot(70, 140) : ''}
+      <path d="${B1}" class="ln sw" fill="none"/><path d="${B2}" class="ln sw" fill="none"/>${b === '0' ? dot(300, 160) : ''}${midSvg}
+      ${m.label ? `<text x="252" y="104" class="tx-s" text-anchor="middle">${m.label}</text>` : ''}
+      <circle cx="170" cy="46" r="24" class="${lit ? 'f4 s4' : 'bg ln'} sw"/>${rays}
+      <rect x="158" y="68" width="24" height="20" rx="3" class="f5 s5 sw"/><rect x="165" y="88" width="10" height="7" rx="2" class="f5 s5 sw"/>
+      <rect x="110" y="172" width="100" height="30" rx="5" class="f2 s2 sw"/><rect x="210" y="180" width="8" height="14" rx="2" class="f2 s2 sw"/>
+      <text x="160" y="192" class="tx-s" text-anchor="middle">bateria</text>
+      <g class="tx-b" text-anchor="middle"><text x="226" y="170">+</text><text x="100" y="170">−</text></g>
+    </svg>`;
+  }
+  window.SW_OBWOD = { svg: OB, lit: OB_LIT, mid: OB_MID };
+
   window.SUBJECTS.push({
     id: 'elektrycznosc',
     name: 'Elektryczność i sterowanie',
@@ -237,11 +277,216 @@
       },
       // ------------------------------------------------------------------
       {
+        id: 'obwod',
+        name: 'Czy żarówka się zaświeci? Obwód',
+        level: 1,
+        age: [7, 9],
+        where: 'Japonia – przyroda w 3. klasie (8–9 lat): kiedy żaróweczka świeci, a kiedy nie, co przewodzi prąd; Anglia – science, Year 4 (8–9 lat): prosty obwód, wyłącznik, przewodniki i izolatory, urządzenia na prąd; Szwajcaria – Lehrplan 21 (wspólny program kantonów niemiecko- i wielojęzycznych; sprawdzona wersja Zurychu), 1. cykl (2 lata przedszkola i kl. 1–2): bieguny baterii, prosty obwód',
+        basis: `Poza polską podstawą programową – ścieżka „Świat” (decyzja rodzica). Dział według standardu „różnicy” (decyzja rodzica 14.11.2026); pomost do działu „Obwody szeregowe i równoległe, elektromagnes”. Research 22.12.2026 – dokumenty pobrane przez curl, tłumaczenia nasze; uzupełnia notatkę docs/research/research_notes/Obwody i elektromagnes – standard różnicy/zrodla.md. POLSKA (tekst podstaw, eli.gov.pl, przeszukany pełnotekstowo): Dz.U. 2024 poz. 996 (w 2026/2027 kl. II, III i V–VIII) – edukacja wczesnoszkolna: tylko wykonanie przedmiotu „z wykorzystaniem prądu elektrycznego: lampion, dekoracja świąteczna” (s. 42), bez obwodu, przewodników i wyłącznika; technika kl. IV–VI – elementy elektrotechniczne, m.in. „źródła prądu elektrycznego, żarówki, wyłączniki” (III.1b, s. 207); fizyka kl. VII–VIII – „rozróżnia przewodniki od izolatorów oraz wskazuje ich przykłady” (VI.3) i obwody ze schematami. Dz.U. 2026 poz. 378 (w 2026/2027 kl. I i IV) – wychowanie przedszkolne: „buduje obwody elektryczne z użyciem żarówki, brzęczyka i silnika” (obszar techniczny, wym. 5); edukacja wczesnoszkolna – słów „prąd”, „elektry…”, „bateri…” brak; przyroda kl. IV–VI, dz. 3 wym. 7 – „porównuje właściwości (…) przewodnictwo elektryczne i cieplne (…) wybranych metali i niemetali”; zajęcia praktyczno-techniczne kl. IV–VI – „przedmiot wyposażony w proste obwody elektryczne (np. lampkę, sygnalizator, latarkę…)”. Wniosek: w wieku 7–9 lat polska szkoła obwodu nie bada (nowa podstawa – tylko w przedszkolu); zamknięta pętla, wyłącznik i przewodniki to w Polsce kl. 4–6 albo 7–8. INNE KRAJE: (1) ${JP_SHO}, przyroda kl. 3, A⑸ „電気の通り道” (s. 96): „（ア） 電気を通すつなぎ方と通さないつなぎ方があること。（イ） 電気を通す物と通さない物があること。”; komentarz 小学校学習指導要領解説 理科編 (mext.go.jp/content/20211020-mxt_kyoiku02-100002607_05.pdf), s. 37–39 druku: porównywanie połączeń, przy których żaróweczka działa i nie działa; nie działa, gdy przewód nie jest przy dwóch biegunach baterii, nie dotyka baterii albo pętla jest przerwana („導線を乾電池の二つの極以外につないだり，導線と乾電池がつながっていなかったり，回路の一部が切れていたりすると豆電球などは動作しない”); przedmioty z otoczenia – np. żelazo, aluminium, szkło, drewno; wyniki w tabeli; słowo „回路” (obwód); bezpieczeństwo – nie łączyć dwóch biegunów baterii samym przewodem, bez żaróweczki; budowa (ものづくり, co najmniej 3 rodzaje w części A): np. przełącznik i tester przewodnictwa (s. 39). ${JP_WIEK} – kl. 3 ≈ 8–9 lat (nasze wyliczenie). (2) ${SCI}, Year 4 „Electricity”, s. 23: „identify common appliances that run on electricity”, „construct a simple series electrical circuit, identifying and naming its basic parts, including cells, wires, bulbs, switches and buzzers”, „identify whether or not a lamp will light in a simple series circuit, based on whether or not the lamp is part of a complete loop with a battery”, „recognise that a switch opens and closes a circuit…”, „recognise some common conductors and insulators, and associate metals with being good conductors”; notes and guidance (nieobowiązkowe): obwód rysuje się jak obrazek, symbole – w Year 6; „Pupils might use the terms current and voltage, but these should not be introduced or defined formally at this stage” – dlatego bez napięcia i natężenia; „precautions for working safely with electricity”. Year 4 = 8–9 lat (gov.uk/national-curriculum). (3) Szwajcaria – Lehrplan 21, wersja kantonu Zurych z 13.03.2017 (zh.lehrplan.ch, wydruk NMG, NMG.5.2, s. 42 druku), cykl 1: „können die beiden Pole einer Batterie unterscheiden und entsprechend richtig einsetzen (z.B. Taschenlampe, batteriebetriebenes Spielzeug)”, „können einfache Stromkreise aufbauen und die einzelnen Bestandteile benennen”; cykl 1 = 2 lata przedszkola i kl. 1–2 (Überblick, „Zyklen”). Sposób uczenia i udokumentowane błędne przekonania – jednostka Oak National Academy „Simple electrical circuits” (Year 4; thenational.academy, OGL v3.0; to materiały Oak, nie wymagania programu; strony nauczyciela pobrane 22.12.2026): „Electrical appliances” – „Children may think that an appliance powered by batteries is not an electrical appliance as it is not 'plugged in' for use”; „Building simple circuits” i „Troubleshooting problems with circuits” – „Misconceptions associated with incomplete circuits: one wire to battery; connections to the same end of the battery; wires the wrong way around; not connecting clips to metal”, „Buzzers only work if they are connected in the correct direction”, wskazówka: zmieniaj jedną rzecz naraz, sprawdzaj części działającym „test circuit”; „Switches” – wyłącznik robi przerwę, przez którą prąd nie płynie; błędne przekonanie: „All electrical appliances and circuits use the same type of switch”; „Electrical conductors and insulators” – metale najlepiej przewodzą, izolatory: „plastic, rubber, wood, glass and air”, błędne przekonanie: „Only metals are electrical conductors. All non-metals are electrical insulators.”; „Electrical conductors testing” – błędne przekonanie „Not all metals are electrical conductors”, wskazówka: „all metals are electrical conductors and none are electrical insulators”; każda lekcja z doświadczeniem: „Adult supervision required”. Wiedza – ZPE „Urządzenia elektryczne” (fizyka SP, zpe.gov.pl/a/urzadzenia-elektryczne/DGX9xI9Tl): obwód: źródło, przewody, wyłączniki, odbiornik; „Aby przez obwód przepłynął prąd, obwód musi być zamknięty”; przewodniki i izolatory; tester – przewody do „metalowego wkrętu żarówki” i „metalowego zakończenia żarówki”, wolne końce przykładane do przedmiotów; kabel – drut przewodzący (najczęściej miedź) i osłona z izolatora, np. gumy lub PCV, „możemy wziąć kabel do ręki”; bateria ok. 1,5 V, bezpieczna dla człowieka; ZPE „Ostrożnie z prądem!” (przyroda SP) – gniazdko 230 V jest groźne. Zasady bezpieczeństwa baterii – jak w dziale Obwody (ZPE, MEXT). Rysunki obwodów, przedmioty w kartach „Zrób” i liczby w nich – nasze przykłady.`,
+        theory: `
+          <p class="tip">🇵🇱 <b>W polskiej szkole</b> obwód z baterią i żarówką budujesz na zajęciach technicznych w klasach 4–6, a przewodniki i izolatory poznajesz na przyrodzie w klasach 4–6 (nowa podstawa) albo na fizyce w klasach 7–8 (dotychczasowa). W klasach 1–3 polska podstawa tego nie wymaga – najwyżej zrobisz lampion na baterię. A dzieci w Japonii i w Anglii badają obwód już w wieku 8–9 lat.</p>
+          <h3>🌍 1. Bateria ma dwa bieguny</h3>
+          <p>Każda bateria ma dwa końce – <b>bieguny</b>: <b>plus (+)</b> i <b>minus (−)</b>. W Szwajcarii już w przedszkolu i w klasach 1–2 dzieci uczą się je rozróżniać i dobrze wkładać baterię, np. do latarki.</p>
+          <h3>🌍 2. Obwód to zamknięta pętla</h3>
+          <p>Żaróweczka świeci, gdy razem z baterią tworzy <b>zamkniętą pętlę</b>: od plusa, przez przewód, żaróweczkę i drugi przewód, z powrotem do minusa. Taka pętla to <b>obwód elektryczny</b>. Japońskie dzieci w 3. klasie poznają właśnie to słowo, a angielskie w Year 4 mówią „complete loop” – pełna pętla.</p>
+          <p>Żaróweczka ma <b>dwa metalowe miejsca</b> na przewody: <b>gwint z boku</b> i <b>stopkę na samym dole</b>. Jeden przewód idzie do jednego, drugi – do drugiego.</p>
+          <h3>🌍 3. Kiedy żaróweczka NIE zaświeci?</h3>
+          <ul>
+            <li>przewód dotyka baterii tylko <b>jednym końcem</b> – albo jest tylko jeden przewód,</li>
+            <li>oba przewody są przy <b>tym samym biegunie</b> (dwa razy plus albo dwa razy minus),</li>
+            <li>przewód <b>nie dotyka</b> baterii albo pętla jest gdzieś <b>przerwana</b>,</li>
+            <li>krokodylek trzyma <b>plastikową osłonkę</b> przewodu, a nie metal.</li>
+          </ul>
+          <p>Tak w Japonii: dzieci porównują połączenia, przy których żaróweczka świeci i nie świeci, i szukają różnic. Lekcje z Anglii (Oak) uczą szukać błędu <b>po kolei</b> i zmieniać <b>jedną rzecz naraz</b>.</p>
+          <h3>🌍 4. Wyłącznik otwiera i zamyka pętlę</h3>
+          <p><b>Wyłącznik</b> to część obwodu, która robi albo zamyka <b>przerwę</b>. Włączony – pętla zamknięta, żaróweczka świeci. Wyłączony – przerwa, prąd nie płynie, żaróweczka gaśnie. W przerwie jest powietrze, a powietrze nie przewodzi prądu. Wyłączniki bywają różne: przyciski, suwaki, przełączniki z klapką.</p>
+          <h3>🌍 5. Przewodnik czy izolator?</h3>
+          <p>Japońskie dzieci wkładają w przerwę obwodu różne rzeczy, np. z żelaza, aluminium, szkła i drewna, i zapisują wyniki w tabeli.</p>
+          <ul>
+            <li><b>Przewodnik</b> – przepuszcza prąd, żaróweczka świeci. <b>Wszystkie metale</b> są przewodnikami: żelazo, stal, aluminium, miedź.</li>
+            <li><b>Izolator</b> – nie przepuszcza prądu. Np. plastik, guma, drewno, szkło i powietrze.</li>
+          </ul>
+          <p>Kabel ma w środku <b>metalowy drut</b> (najczęściej z miedzi), a na zewnątrz osłonkę z <b>gumy albo plastiku</b> – izolator. Dzięki niej kabel można bezpiecznie wziąć do ręki.</p>
+          <h3>🌍 6. Co działa na prąd?</h3>
+          <p>Angielskie dzieci w Year 4 szukają w domu <b>urządzeń elektrycznych</b>. Jedne biorą prąd z <b>gniazdka</b> (lodówka, pralka), inne – z <b>baterii</b> (latarka, pilot do telewizora). Urządzenie na baterie <b>też jest elektryczne</b>.</p>
+          <h3>Jak uczą tego w Japonii?</h3>
+          <p>Najpierw <b>porównanie</b>: tu świeci, tu nie – czym się różnią te połączenia? Potem tabela z wynikami i słowo „obwód” w wyjaśnieniu. Na przyrodzie w 3. klasie dzieci budują też rzeczy, np. <b>przełącznik</b> albo <b>tester</b>, który sprawdza, czy coś przewodzi prąd.</p>
+          <h3>Jak uczą tego w Anglii?</h3>
+          <p>Year 4 (8–9 lat): zbuduj prosty obwód, nazwij części – baterię, przewody, żaróweczkę, wyłącznik, brzęczyk – i narysuj go jak obrazek. Symbole przyjdą dopiero w Year 6. Lekcje Oak: <b>brzęczyk</b> działa tylko podłączony w dobrą stronę – odwróć go, jeśli milczy.</p>
+          <h3>Uważaj!</h3>
+          <ul>
+            <li>Tylko <b>zwykła bateria 1,5 V</b> (paluszek AA, alkaliczna albo cynkowo-węglowa) w koszyczku – nie akumulatorek, nie bateria litowa ani guzikowa. <b>Nigdy gniazdko w ścianie</b> – prąd z gniazdka jest groźny dla życia.</li>
+            <li><b>Nie łącz plusa z minusem samym przewodem</b>, bez żaróweczki – bateria i przewód się grzeją (tak uczą w Japonii).</li>
+            <li>Żaróweczka dobrana do baterii (napis na żarówce albo opakowaniu). Doświadczenia rób z dorosłym.</li>
+          </ul>`,
+        infographicNote: 'Na górze – co mówi polska podstawa. Niżej – czego uczą się 8–9-latki w Japonii i w Anglii.',
+        infographic: {
+          type: 'karty', kolumny: 2,
+          top: { kolor: 4, title: '🇵🇱 W Polsce', text: 'obwód – zajęcia techniczne kl. 4–6; przewodniki – kl. 4–6 albo 7–8' },
+          items: [
+            { icon: '🔋', kolor: 1, title: 'Bateria', text: 'dwa bieguny: plus i minus' },
+            { icon: '🔁', kolor: 1, title: 'Zamknięta pętla', text: 'od plusa przez żaróweczkę do minusa – świeci' },
+            { icon: '🔘', kolor: 5, title: 'Wyłącznik', text: 'robi albo zamyka przerwę w pętli' },
+            { icon: '🔍', kolor: 5, title: 'Nie świeci?', text: 'szukaj błędu po kolei, jedna zmiana naraz' },
+            { icon: '📎', kolor: 3, title: 'Przewodniki', text: 'wszystkie metale' },
+            { icon: '🧽', kolor: 2, title: 'Izolatory', text: 'plastik, guma, drewno, szkło, powietrze' },
+          ],
+          bottom: { kolor: 2, title: '⚠️ Bezpiecznie', text: 'tylko bateria 1,5 V z dorosłym; nigdy gniazdko' },
+        },
+        parent: {
+          goal: 'Dziecko wie, że żaróweczka świeci tylko w zamkniętej pętli z baterią, umie znaleźć błąd w połączeniu, rozumie, co robi wyłącznik, i sprawdza, które przedmioty przewodzą prąd. W polskiej szkole to treści zajęć technicznych i przyrody w kl. 4–6 albo fizyki w kl. 7–8; w Japonii i Anglii – w wieku 8–9 lat.',
+          time: 'lekcja ok. 15 minut; tester ok. 20 minut; lampka z wyłącznikiem ok. 30 minut',
+          mistakes: [
+            'Do baterii idzie tylko jeden przewód albo oba przewody są przy tym samym biegunie (Oak, Year 4; Japonia – komentarz MEXT do kl. 3).',
+            'Krokodylek trzyma plastikową osłonkę przewodu, a nie metal (Oak, Year 4).',
+            '„Latarka na baterie to nie urządzenie elektryczne, bo nie ma wtyczki” (Oak, Year 4).',
+            '„Nie wszystkie metale przewodzą prąd” – wszystkie przewodzą (Oak, Year 4).',
+          ],
+          avoid: [
+            'Nie wprowadzaj napięcia ani natężenia – w Anglii w tym wieku też ich formalnie nie wprowadza się; wystarczy „prąd płynie” i „zamknięta pętla”.',
+            'Symbole na schemacie – później (Anglia: Year 6; w dziale „Obwody”). Teraz obwód rysuje się jak obrazek.',
+            'Nie testuj wody ani przedmiotów mokrych – sprawdzajcie tylko suche przedmioty z listy na karcie.',
+          ],
+          prepare: [
+            '1 nowa zwykła bateria AA 1,5 V (alkaliczna albo cynkowo-węglowa) i koszyczek na 1 baterię z przewodami – nie akumulatorek, nie litowa',
+            '1 żaróweczka w oprawce dobrana do 1 baterii (napis na żarówce albo opakowaniu), 3 przewody z krokodylkami',
+            'do testera: stalowy spinacz, pasek folii aluminiowej, metalowa łyżeczka, gumka do mazania, drewniany patyczek, plastikowa łyżeczka',
+            'do lampki: kawałek tektury, folia aluminiowa, taśma klejąca',
+            'wydrukowane karty z zakładki 🛠️ Zrób',
+          ],
+          talk: [
+            'Gdzie w domu są wyłączniki? Czy wszystkie wyglądają tak samo?',
+            'Które urządzenia w domu działają na baterie, a które z gniazdka?',
+            'Dlaczego kabel od lampy ma plastikową osłonkę?',
+          ],
+        },
+        activities: [
+          {
+            id: 'bixj4j', kind: 'doswiadczenie', title: 'Tester: przewodzi czy nie?', time: '20 minut', adult: true,
+            intro: 'Zbuduj tester jak japoński trzecioklasista i sprawdź, które rzeczy przepuszczają prąd. Najpierw przewiduj, potem sprawdzaj.',
+            safety: [
+              'Tylko jedna zwykła bateria 1,5 V (paluszek AA) w koszyczku. Nigdy gniazdko w ścianie.',
+              'Nie łącz plusa z minusem samym przewodem, bez żaróweczki – bateria i przewód się grzeją.',
+              'Sprawdzaj tylko suche przedmioty z tej karty.',
+              'Świecąca żaróweczka bywa ciepła – nie dotykaj jej szklanej bańki.',
+            ],
+            needs: ['koszyczek z 1 baterią AA 1,5 V', 'żaróweczka w oprawce dobrana do 1 baterii', '3 przewody z krokodylkami', 'stalowy spinacz, pasek folii aluminiowej, metalowa łyżeczka, gumka do mazania, drewniany patyczek, plastikowa łyżeczka', 'wydrukowana karta'],
+            steps: [
+              '🔁 Zbuduj pętlę: koszyczek → przewód 1 → żaróweczka → przewód 2. Trzeci przewód przypnij do drugiego końca koszyczka.',
+              '✅ Próba: zetknij metalowe końce przewodów 2 i 3. Żaróweczka świeci? Tester działa! Nie świeci – szukaj błędu po kolei.',
+              '🤔 Przewiduj: które rzeczy przepuszczą prąd? Wpisz w tabelę.',
+              '🔬 Przyłóż oba wolne krokodylki do jednej rzeczy (nie stykaj ich ze sobą). Zapisz: świeci czy nie?',
+              '📝 Podziel rzeczy na dwie grupy: przewodniki i izolatory.',
+            ],
+            table: { cols: ['Rzecz', 'Z czego?', 'Przewiduję', 'Świeci?'], rows: ['spinacz', 'folia aluminiowa', 'metalowa łyżeczka', 'gumka do mazania', 'drewniany patyczek', 'plastikowa łyżeczka'] },
+            conclusion: 'Żaróweczka świeciła przy rzeczach z … . To przewodniki. Nie świeciła przy … . To izolatory.',
+            expected: 'Spinacz, folia aluminiowa i metalowa łyżeczka zamykają pętlę – żaróweczka świeci, bo wszystkie metale przewodzą prąd. Gumka, drewno i plastik to izolatory – żaróweczka nie świeci. Świeci bardzo słabo? Zaciemnij pokój i sprawdź, czy krokodylki trzymają metal, a nie osłonkę.',
+            source: 'Japonia – komentarz MEXT do przyrody kl. 3, s. 38–39 (przedmioty w przerwie obwodu, tabela, tester przewodnictwa); Anglia – program Year 4 (przewodniki i izolatory, metale) i lekcje Oak „Electrical conductors and insulators” i „Electrical conductors testing”; ZPE – „Urządzenia elektryczne” (wykrywanie przewodników); lista przedmiotów – nasza',
+          },
+          {
+            id: '34av09', kind: 'projekt', title: 'Lampka z własnym wyłącznikiem', time: '30 minut', adult: true,
+            intro: 'W Japonii trzecioklasiści budują przełącznik, a w Anglii dzieci w Year 4 projektują własne wyłączniki. Zrób lampkę, którą włączysz naciśnięciem tekturki.',
+            safety: [
+              'Tylko jedna zwykła bateria 1,5 V (paluszek AA) w koszyczku. Nigdy gniazdko w ścianie.',
+              'Nie łącz plusa z minusem samym przewodem, bez żaróweczki.',
+              'Nożyczki – ostrożnie albo z dorosłym.',
+            ],
+            needs: ['tester z poprzedniej karty (koszyczek, żaróweczka, 3 przewody)', 'kawałek tektury ok. 10 × 5 cm', 'folia aluminiowa', 'taśma klejąca', 'nożyczki'],
+            constraints: ['tylko 1 bateria AA 1,5 V', 'bez pinezek i gwoździ', 'możesz też najpierw narysować projekt'],
+            steps: [
+              'Zegnij tekturkę na pół. Na obu wewnętrznych stronach przyklej taśmą paski folii aluminiowej – tak, żeby po ściśnięciu tekturki paski się stykały.',
+              'Przypnij wolne krokodylki z testera: jeden do górnego paska, drugi do dolnego.',
+              'Ściśnij tekturkę – świeci? Puść – gaśnie? To twój wyłącznik.',
+              'Nie działa? Szukaj błędu po kolei: krokodylki na folii, a nie na tekturze? Paski się stykają?',
+              'Narysuj swoją lampkę jak obrazek i strzałkami pokaż drogę prądu.',
+            ],
+            criteria: [
+              'Po ściśnięciu tekturki żaróweczka świeci, a po puszczeniu gaśnie.',
+              'Na styki użyłeś przewodnika (folii), a na obudowę – izolatora (tektury).',
+              'Narysowałeś lampkę i drogę prądu w pętli.',
+              'Gdy coś nie działało, szukałeś błędu po kolei i poprawiłeś jedną rzecz.',
+            ],
+            table: { cols: ['Próba', 'Co zmieniłem?', 'Działa?'], rows: ['1', '2'] },
+            conclusion: 'Mój wyłącznik działa, bo po ściśnięciu … , a po puszczeniu … .',
+            source: 'Japonia – komentarz MEXT do przyrody kl. 3, s. 39 (budowa przełącznika); Anglia – program Year 4 (wyłącznik otwiera i zamyka obwód, proste urządzenia z obwodem) i lekcja Oak „Switches” (dzieci budują własne wyłączniki, próbują różnych pomysłów); konstrukcja z tektury i folii – nasza',
+          },
+        ],
+        materials: [
+          { type: 'lekcja', title: 'Building simple circuits – zbuduj prosty obwód', url: 'https://www.thenational.academy/pupils/programmes/science-primary-year-4/units/simple-electrical-circuits/lessons/building-simple-circuits/overview', lang: 'en', source: 'Oak National Academy (Anglia, publiczna platforma lekcji) – Year 4', license: 'OGL v3.0', note: 'Lekcja z filmem dla 8–9-latków: przewody do plusa i minusa baterii w pełnej pętli, szukanie błędów. Po angielsku – z dorosłym.', expect: 'Building simple circuits' },
+          { type: 'lekcja', title: 'Switches – jak wyłącznik otwiera i zamyka obwód', url: 'https://www.thenational.academy/pupils/programmes/science-primary-year-4/units/simple-electrical-circuits/lessons/switches/overview', lang: 'en', source: 'Oak National Academy (Anglia) – Year 4', license: 'OGL v3.0', note: 'Lekcja z filmem: wyłącznik robi przerwę w obwodzie; różne rodzaje wyłączników w urządzeniach. Po angielsku – z dorosłym.', expect: 'Switches' },
+          { type: 'lekcja', title: 'Electrical conductors and insulators – przewodniki i izolatory', url: 'https://www.thenational.academy/pupils/programmes/science-primary-year-4/units/simple-electrical-circuits/lessons/electrical-conductors-and-insulators/overview', lang: 'en', source: 'Oak National Academy (Anglia) – Year 4', license: 'OGL v3.0', note: 'Lekcja z filmem: które materiały przepuszczają prąd, a które nie; metale jako przewodniki. Po angielsku – z dorosłym.', expect: 'Electrical conductors and insulators' },
+          { type: 'lekcja', title: 'Electrical appliances – co działa na prąd?', url: 'https://www.thenational.academy/pupils/programmes/science-primary-year-4/units/simple-electrical-circuits/lessons/electrical-appliances/overview', lang: 'en', source: 'Oak National Academy (Anglia) – Year 4', license: 'OGL v3.0', note: 'Lekcja z filmem: urządzenia elektryczne w domu – na baterie i z gniazdka. Po angielsku – z dorosłym.', expect: 'Electrical appliances' },
+          { type: 'film', title: 'Ostrożnie z prądem! – zasady bezpieczeństwa', url: 'https://zpe.gov.pl/a/ostroznie-z-pradem/D19l5PaP4', source: 'ZPE (zpe.gov.pl) – przyroda, szkoła podstawowa', license: 'film CC BY-SA 3.0', note: 'Dlaczego gniazdko (230 V) jest groźne i jak bezpiecznie korzystać z urządzeń elektrycznych. Dla młodszych – z dorosłym.', expect: '230 woltów' },
+          { type: 'strona', forParent: true, title: 'Urządzenia elektryczne (ZPE, fizyka) – obwód, przewodniki i izolatory, tester', url: 'https://zpe.gov.pl/a/urzadzenia-elektryczne/DGX9xI9Tl', source: 'ZPE (zpe.gov.pl) – fizyka, szkoła podstawowa', note: 'Części obwodu, „obwód musi być zamknięty”, doświadczenie „Wykrywanie przewodników” i budowa kabla. Lekcja dla starszych – dla rodzica.', expect: 'Urządzenia elektryczne' },
+          { type: 'dokument', forParent: true, title: 'Podstawa przyrody (Japonia, MEXT) – kl. 3 „Droga prądu”: s. 96', url: 'https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf', lang: 'ja', source: 'Ministerstwo edukacji Japonii (MEXT), 小学校学習指導要領' },
+          { type: 'dokument', forParent: true, title: 'Komentarz do podstawy przyrody (Japonia, MEXT) – kl. 3: s. 37–39', url: 'https://www.mext.go.jp/content/20211020-mxt_kyoiku02-100002607_05.pdf', lang: 'ja', source: 'Ministerstwo edukacji Japonii (MEXT), 小学校学習指導要領解説 理科編' },
+          { type: 'dokument', forParent: true, title: 'Program przyrody Anglii, key stages 1–2 – Year 4 „Electricity” (s. 23)', url: 'https://assets.publishing.service.gov.uk/media/5a806ebd40f0b62305b8b1fa/PRIMARY_national_curriculum_-_Science.pdf', lang: 'en', source: 'Department for Education (gov.uk)' },
+          { type: 'dokument', forParent: true, title: 'Jednostka Oak „Simple electrical circuits” (Year 4) – cele i typowe błędne przekonania', url: 'https://www.thenational.academy/teachers/programmes/science-primary-ks2/units/simple-electrical-circuits/lessons', lang: 'en', source: 'Oak National Academy (strona dla nauczyciela)', license: 'OGL v3.0' },
+        ],
+        flashcards: [
+          ['Bieguny baterii', 'plus (+) i minus (−) – dwa końce baterii'],
+          ['Obwód elektryczny', 'zamknięta pętla: bateria, przewody, żaróweczka i z powrotem do baterii'],
+          ['Kiedy żaróweczka świeci?', 'gdy z baterią tworzy zamkniętą pętlę – od plusa do minusa'],
+          ['Żaróweczka – gdzie przewody?', 'jeden do metalowego gwintu z boku, drugi do metalowej stopki na dole'],
+          ['Oba przewody przy plusie', 'nie świeci – prąd nie ma drogi do minusa'],
+          ['Jeden przewód', 'nie świeci – pętla nie jest zamknięta'],
+          ['Wyłącznik', 'robi albo zamyka przerwę w pętli – włącza i wyłącza'],
+          ['Przewodnik', 'przepuszcza prąd – np. wszystkie metale'],
+          ['Izolator', 'nie przepuszcza prądu – plastik, guma, drewno, szkło, powietrze'],
+          ['Kabel', 'w środku metalowy drut, na zewnątrz osłonka-izolator'],
+          ['Urządzenie elektryczne', 'działa na prąd – z gniazdka albo z baterii'],
+          ['Brzęczyk milczy?', 'odwróć go – działa tylko podłączony w dobrą stronę'],
+          ['Szukanie błędu', 'po kolei, zmieniaj jedną rzecz naraz'],
+          ['Bezpiecznie', 'tylko bateria 1,5 V i dorosły obok; nigdy gniazdko; nie łącz plusa z minusem samym przewodem'],
+        ],
+        questions: [
+          { id: 'jcprta', q: 'Jak nazywa się zamknięta pętla, którą płynie prąd: od baterii, przez przewody i żaróweczkę, z powrotem do baterii?', options: ['obwód elektryczny', 'wyłącznik prądu', 'izolator kabla', 'gniazdko w ścianie'], answer: 0, explain: 'Zamknięta pętla z baterią, przewodami i żaróweczką to obwód elektryczny.' },
+          { id: 'nxbce9', q: 'Ile biegunów ma bateria?', options: ['2', '1', '3'], answer: 0, explain: 'Bateria ma dwa bieguny: plus (+) i minus (−).', sayExplain: 'Bateria ma dwa bieguny: plus i minus.' },
+          { id: 'idr6w7', q: 'Kiedy żaróweczka świeci?', options: ['gdy z baterią tworzy zamkniętą pętlę', 'gdy dotyka baterii jednym przewodem', 'gdy bateria leży tuż obok niej', 'gdy w pokoju zrobi się ciemno'], answer: 0, explain: 'Prąd musi mieć drogę od plusa, przez żaróweczkę, z powrotem do minusa – zamkniętą pętlę.' },
+          { id: '8pivac', q: 'Czy ta żaróweczka zaświeci?', svg: OB('+', '-', 'spinacz'), options: ['zaświeci', 'nie zaświeci'], noShuffle: true, answer: 0, explain: 'Jeden przewód idzie do plusa, drugi – przez stalowy spinacz – do minusa. Spinacz jest z metalu i przewodzi prąd. Pętla jest zamknięta.' },
+          { id: 'dzphei', q: 'Czy ta żaróweczka zaświeci?', svg: OB('+', '+', 'drut'), options: ['zaświeci', 'nie zaświeci'], noShuffle: true, answer: 1, explain: 'Oba przewody są przy plusie. Prąd nie ma drogi do minusa, więc pętla nie jest zamknięta. To częsty błąd przy budowie obwodu (lekcje Oak).' },
+          { id: 'bgfqng', q: 'Czy ta żaróweczka zaświeci?', svg: OB('-', '+', 'gumka'), options: ['zaświeci', 'nie zaświeci'], noShuffle: true, answer: 1, explain: 'Przewody idą do dwóch różnych biegunów, ale w przerwie jest gumka do mazania. Guma to izolator – nie przepuszcza prądu.' },
+          { id: '0q239c', q: 'Czy ta żaróweczka zaświeci?', svg: OB('-', '+', 'wyl-on'), options: ['zaświeci', 'nie zaświeci'], noShuffle: true, answer: 0, explain: 'Przewody idą do minusa i do plusa, a wyłącznik jest włączony – pętla jest zamknięta.' },
+          { id: '0prxb8', q: 'Jeden przewód łączy plus baterii z żaróweczką. Drugi przewód leży obok i niczego nie dotyka. Czy żaróweczka zaświeci?', options: ['nie zaświeci', 'zaświeci'], noShuffle: true, answer: 0, explain: 'Brakuje drogi z powrotem do minusa – pętla nie jest zamknięta.',
+            why: { options: ['prąd nie ma drogi z powrotem do drugiego bieguna', 'jeden przewód by wystarczył, ale bateria jest za słaba', 'żaróweczka świeci tylko wtedy, gdy jest wyłącznik'], answer: 0, myth: 1,
+              explain: 'Potrzebne są dwa połączenia z baterią: do plusa i do minusa. Wtedy pętla jest zamknięta.',
+              optionExplain: ['', 'Jeden przewód nie wystarczy nigdy – choćby bateria była nowa. Prąd musi wrócić do drugiego bieguna.', 'Wyłącznik nie jest konieczny – pętla bez niego też może być zamknięta.'] } },
+          { id: 'cvkn8e', q: 'Gdzie żaróweczka ma dwa metalowe miejsca na przewody?', options: ['gwint z boku i stopka na samym dole', 'szklana bańka i gwint z boku', 'dwa miejsca na szklanej bańce', 'stopka na dole i szklana bańka'], answer: 0, explain: 'Jeden przewód łączy się z metalowym gwintem z boku, drugi – z metalową stopką na dole. Szkło nie przewodzi prądu.' },
+          { id: '4yiguw', q: 'Krokodylek trzyma przewód za plastikową osłonkę, a nie za metal. Pętla poza tym jest dobra. Czy żaróweczka zaświeci?', options: ['nie zaświeci', 'zaświeci'], noShuffle: true, answer: 0, explain: 'Plastikowa osłonka to izolator – prąd przez nią nie przejdzie. Krokodylek musi trzymać metal. To częsty błąd (lekcje Oak).' },
+          { id: 'bi80p4', q: 'Co robi wyłącznik, gdy go wyłączasz?', options: ['robi przerwę w pętli i prąd nie płynie', 'zamyka prąd w baterii na zawsze', 'zamienia żaróweczkę na inną', 'ładuje baterię prądem z powrotem'], answer: 0, explain: 'Wyłączony wyłącznik robi przerwę. Pętla jest otwarta, więc żaróweczka gaśnie.' },
+          { id: '86zgnv', q: 'Prawda czy fałsz?\nGdy wyłącznik jest włączony, pętla jest zamknięta i żaróweczka może świecić.', options: TF, noShuffle: true, answer: 0, explain: 'Prawda. Włączony wyłącznik zamyka przerwę w pętli.' },
+          { id: '2cuhvz', q: 'Wyłącznik jest wyłączony. Co jest w przerwie między jego metalowymi częściami?', options: ['powietrze, które nie przewodzi prądu', 'woda, która nie przewodzi prądu', 'metal, który nie przewodzi prądu', 'guma, która przewodzi prąd'], answer: 0, explain: 'W przerwie jest powietrze, a powietrze to izolator.' },
+          { id: 'zz5ate', q: 'Która z tych rzeczy przewodzi prąd?', options: ['stalowy spinacz', 'gumka do mazania', 'drewniany patyczek', 'plastikowa łyżeczka'], answer: 0, explain: 'Spinacz jest ze stali, a stal to metal. Wszystkie metale przewodzą prąd.' },
+          { id: 'j0gggp', q: 'Która z tych rzeczy NIE przewodzi prądu?', options: ['szklana kulka', 'folia aluminiowa', 'stalowy spinacz', 'żelazny gwóźdź'], answer: 0, explain: 'Szkło to izolator. Folia aluminiowa, spinacz i gwóźdź są z metalu – przewodzą.' },
+          { id: 'd0dfn7', q: 'W przerwę obwodu wkładasz pasek folii aluminiowej. Czy żaróweczka zaświeci?', options: ['zaświeci', 'nie zaświeci'], noShuffle: true, answer: 0, explain: 'Folia aluminiowa jest z metalu, więc przewodzi prąd i zamyka pętlę.',
+            why: { options: ['folia jest z metalu, a wszystkie metale przewodzą prąd', 'folia jest cienka, a cienkie rzeczy przewodzą prąd', 'folia jest błyszcząca – i tylko dlatego przewodzi, bo nie każdy metal przewodzi'], answer: 0, myth: 2,
+              explain: 'Wszystkie metale są przewodnikami: aluminium, żelazo, stal, miedź.',
+              optionExplain: ['', 'Grubość nie decyduje – cienka kartka papieru prądu nie przewodzi.', 'Przewodzą wszystkie metale, nie tylko błyszczące. Myśl, że nie każdy metal przewodzi, to częsty błąd (lekcje Oak).'] } },
+          { id: 'o0xbwq', q: 'Prawda czy fałsz?\nWszystkie metale przewodzą prąd.', options: TF, noShuffle: true, answer: 0, explain: 'Prawda. Każdy metal jest przewodnikiem – jedne przewodzą lepiej, inne gorzej, ale żaden nie jest izolatorem.' },
+          { id: 'vnyef5', q: 'Z czego jest zrobiony zwykły kabel?', options: ['w środku metalowy drut, na zewnątrz osłonka z gumy lub plastiku', 'w środku guma, a na zewnątrz cieniutka warstwa metalu', 'cały z miedzi, bez żadnej osłonki na zewnątrz', 'cały z plastiku, z kawałkiem metalu na końcach'], answer: 0, explain: 'Drut w środku (najczęściej z miedzi) przewodzi prąd. Osłonka z gumy albo plastiku to izolator.' },
+          { id: 'c9b1uz', q: 'Po co kabel ma osłonkę z gumy albo plastiku?', options: ['żeby można go było bezpiecznie trzymać', 'żeby prąd płynął przez niego szybciej', 'żeby kabel ładnie wyglądał w pokoju', 'żeby bateria starczyła na dłużej'], answer: 0, explain: 'Osłonka to izolator. Dzięki niej możesz wziąć kabel do ręki, a prąd zostaje w drucie.' },
+          { id: 'i1jkxi', q: 'Które z tych urządzeń działa na prąd z baterii?', options: ['pilot do telewizora', 'nożyczki', 'drewniana linijka', 'skakanka'], answer: 0, explain: 'Pilot ma w środku baterie – to urządzenie elektryczne.' },
+          { id: 'n2hnx9', q: 'Czy latarka na baterie to urządzenie elektryczne?', options: ['tak', 'nie'], noShuffle: true, answer: 0, explain: 'Tak. Latarka działa na prąd – daje go bateria.', optionExplain: ['', 'To częsty błąd (lekcje Oak): urządzenie bez wtyczki też jest elektryczne, jeśli działa na prąd z baterii.'],
+            why: { options: ['działa dzięki prądowi, który daje bateria', 'ma przycisk, a wszystko z przyciskiem jest elektryczne', 'świeci, a wszystko, co świeci, jest elektryczne'], answer: 0,
+              explain: 'Urządzenie elektryczne to takie, które do działania potrzebuje prądu – z gniazdka albo z baterii.',
+              optionExplain: ['', 'Przycisk mają też rzeczy bez prądu, np. długopis.', 'Świeczka też świeci, a nie jest elektryczna.'] } },
+          { id: 'i9kthg', q: 'Które urządzenie zwykle podłącza się do gniazdka w ścianie?', options: ['lodówka', 'latarka kieszonkowa', 'pilot do telewizora', 'kalkulator szkolny'], answer: 0, explain: 'Lodówka bierze prąd z gniazdka. Latarka i pilot zwykle mają baterie.' },
+          { id: 'i7580r', q: 'Żaróweczka nie świeci, choć obwód wygląda dobrze. Co robisz najpierw?', options: ['sprawdzam po kolei, jedna zmiana naraz', 'wymieniam od razu wszystkie części obwodu', 'podłączam cały obwód do gniazdka w ścianie', 'dokładam do obwodu jeszcze więcej przewodów'], answer: 0, explain: 'Tak radzą lekcje z Anglii: szukaj błędu po kolei. Gdy zmienisz jedną rzecz, wiesz, co pomogło.' },
+          { id: 'xdkxmm', q: 'Brzęczyk w obwodzie milczy, a pętla jest zamknięta. Co warto sprawdzić?', options: ['czy brzęczyk jest podłączony w dobrą stronę', 'czy brzęczyk jest w ładnym kolorze', 'czy przewody mają tę samą długość', 'czy w pokoju jest zupełnie cicho'], answer: 0, explain: 'Brzęczyk działa tylko podłączony w dobrą stronę (lekcje Oak). Zamień jego przewody miejscami.' },
+          { id: '74dgw3', q: 'Czego NIE wolno robić z baterią?', options: ['łączyć jej plusa z minusem samym przewodem', 'wkładać jej do koszyczka zgodnie z rysunkiem', 'podłączać do niej żaróweczki w oprawce', 'trzymać jej w suchym pudełku'], answer: 0, explain: 'Plus połączony z minusem samym przewodem, bez żaróweczki – bateria i przewód się grzeją. W Japonii nauczyciele uczą, żeby nigdy tego nie robić.' },
+          { id: 's9nv7t', q: 'Gdzie NIGDY nie robisz doświadczeń z prądem?', options: ['w gniazdku w ścianie', 'z jedną baterią przy stole', 'z żaróweczką w oprawce', 'z dorosłym obok ciebie'], answer: 0, explain: 'Prąd z gniazdka jest groźny dla życia. Doświadczenia – tylko z baterią i z dorosłym.' },
+          { id: 'k0lvfs', q: 'W której klasie japońskie dzieci badają na przyrodzie, kiedy żaróweczka świeci, a kiedy nie?', options: ['w 3. klasie', 'w 1. klasie', 'w 6. klasie', 'dopiero w gimnazjum'], answer: 0, explain: 'W 3. klasie szkoły podstawowej (dzieci 8–9 lat) – dział „Droga prądu”.', say: 'W której klasie japońskie dzieci badają na przyrodzie, kiedy żaróweczka świeci, a kiedy nie?', sayOptions: ['w trzeciej klasie', 'w pierwszej klasie', 'w szóstej klasie', 'dopiero w gimnazjum'] },
+          { id: '2kpkzd', q: 'Jak dzieci w Anglii w Year 4 (8–9 lat) rysują obwód?', options: ['jak obrazek – symbole poznają później', 'tylko symbolami, jak inżynierowie', 'wcale go nie rysują', 'tylko w programie na komputerze'], answer: 0, explain: 'W Year 4 obwód rysuje się jak obrazek. Symbole przychodzą w Year 6 (10–11 lat).', say: 'Jak dzieci w Anglii w czwartym roku nauki, czyli w wieku ośmiu, dziewięciu lat, rysują obwód?' },
+          { id: 'cot33q', q: 'Prawda czy fałsz?\nWszystkie wyłączniki wyglądają i działają tak samo.', options: TF, noShuffle: true, answer: 1, explain: 'Fałsz. Są przyciski, suwaki, przełączniki z klapką – ale każdy robi albo zamyka przerwę w obwodzie.' },
+        ],
+      },
+      // ------------------------------------------------------------------
+      {
         id: 'obwody',
         name: 'Obwody szeregowe i równoległe, elektromagnes',
         level: 2,
         age: [9, 12],
-        requires: ['elektrycznosc/magnesy'],
+        requires: ['elektrycznosc/magnesy', 'elektrycznosc/obwod'],
         where: 'Japonia – przyroda w 4. klasie (9–10 lat: baterie szeregowo i równolegle) i w 5. klasie (10–11 lat: elektromagnes); Singapur – science, Primary 5 (10–11 lat: żarówki szeregowo i równolegle, schematy); Anglia – science, Year 4 (8–9 lat) i Year 6 (10–11 lat) – według uwag do programu tylko obwody szeregowe; Korea – przyroda w kl. 5–6 (baterie szeregowo, elektromagnes); Szwajcaria – Lehrplan 21 (wspólny program kantonów niemiecko- i wielojęzycznych; sprawdzona wersja Zurychu), 2. cykl (kl. 3–6)',
         basis: `Poza polską podstawą programową – ścieżka „Świat” (decyzja rodzica). Dział według standardu „różnicy” (decyzja rodzica 14.11.2026): wspólne z polską szkołą tylko jako przypomnienie z etykietą klasy, rdzeń – to, czego polska podstawa nie wymaga. Research 16.11.2026 (cytaty, strony i tłumaczenia: docs/research/research_notes/Obwody i elektromagnes – standard różnicy/zrodla.md); tłumaczenia – nasze. POLSKA (tekst podstaw, eli.gov.pl, przeszukany pełnotekstowo): Dz.U. 2024 poz. 996 (w 2026/2027 kl. II, III i V–VIII) – edukacja wczesnoszkolna: przedmiot „z wykorzystaniem prądu elektrycznego: lampion, dekoracja świąteczna” (s. 42); technika kl. IV–VI (w 2026/2027 kl. V–VI; kl. IV ma już zajęcia praktyczno-techniczne z nowej podstawy), III.1b – rozpoznaje elementy elektrotechniczne (źródła prądu, żarówki, wyłączniki…; s. 207), V.3 – projektuje i konstruuje proste urządzenia, „modele mechaniczno-elektroniczne, w tym programowalne” (s. 208); fizyka kl. VII–VIII – przewodniki i izolatory (VI.3), „rysuje schematy obwodów elektrycznych składających się z jednego źródła energii, jednego odbiornika, mierników i wyłączników; posługuje się symbolami graficznymi tych elementów” (VI.13, s. 178), obwód według schematu (VI.15d), elektromagnes (VII.5) – wymaganie fakultatywne, o realizacji decyduje nauczyciel (przypis 8, s. 174). Dz.U. 2026 poz. 378 (w 2026/2027 kl. I i IV): wychowanie przedszkolne – „buduje obwody elektryczne z użyciem żarówki, brzęczyka i silnika” (s. 13); przyroda kl. IV–VI – przewodnictwo elektryczne metali i niemetali (dz. 3 wym. 7, s. 184); zajęcia praktyczno-techniczne kl. IV–VI – „przedmiot wyposażony w proste obwody elektryczne (np. lampkę, sygnalizator, latarkę, model robota sprzątającego)” (s. 267); fizyka kl. VII–VIII, dz. 4 – buduje obwody, rysuje schematy z miernikami (s. 232). W tekstach dla szkoły podstawowej nie ma łączenia szeregowego ani równoległego (baterii i odbiorników) – „ogniwa połączone szeregowo” są tylko w podstawie branżowej szkoły I stopnia (ten sam akt 2024); elektromagnesu nowa podstawa nie ma. INNE KRAJE: (1) ${JP_SHO}, przyroda (理科): kl. 3 A⑸ (s. 96) – połączenia, przy których prąd płynie albo nie, przewodniki; kl. 4 A⑶ (s. 99) – „乾電池の数やつなぎ方を変えると，電流の大きさや向きが変わり，豆電球の明るさやモーターの回り方が変わること” (gdy zmienia się liczbę baterii albo ich połączenie, zmienia się natężenie i kierunek prądu, a więc jasność żaróweczki i obroty silnika) i 内容の取扱い ⑴ (s. 101) – „直列つなぎと並列つなぎを扱う” (połączenie szeregowe i równoległe – chodzi o baterie); kl. 5 A⑶ (s. 103) – cewka z prądem magnesuje żelazny rdzeń, zmiana kierunku prądu zmienia bieguny, siła zależy od natężenia prądu i liczby zwojów, badanie z kontrolą warunków. Komentarz 小学校学習指導要領解説 理科編 (MEXT, mext.go.jp, plik 20211020-mxt_kyoiku02-100002607_05.pdf): s. 38 – nie łączyć biegunów baterii samym przewodem (bezpieczeństwo); s. 51 – z 1 do 2 baterii, np. prosty miernik prądu (簡易検流計), dioda LED świeci albo nie zależnie od kierunku prądu, symbole obwodu „można” omawiać, w jednym obwodzie nie mieszać różnych rodzajów baterii; s. 66–67 – kontrola warunków (natężenie prądu, długość przewodu, liczba zwojów), kompas przy cewce, przykład budowy: dźwig, który przyciąga i puszcza żelazo; ${JP_WIEK}. (2) Korea: podstawa przyrody 2022 (교육부 고시 제2022-33호 [별책 9], moe.go.kr), kl. 5–6: [6과15-02] porównanie obwodu z jedną baterią i z dwiema bateriami szeregowo (komentarz: żarówek szeregowo i równolegle się nie omawia, baterie – tylko szeregowo; żarówkę dobiera się do połączenia baterii); [6과15-03] elektromagnes z baterii – siła a liczba baterii, bieguny a kierunek podłączenia, porównanie z magnesem trwałym, bez pojęcia pola magnetycznego. (3) Singapur: Science Syllabus Primary Three to Six (MOE, aktualizacja 2026), P5 Standard „Electrical System” (s. 59): „Construct simple circuits from circuit diagrams”, „Number of batteries (arranged in series)”, „Number of bulbs (arranged in series and parallel)”; P5 Foundation – żarówki tylko szeregowo. (4) ${SCI}: Year 4 „Electricity” (s. 23) – obwód szeregowy, zamknięta pętla z baterią, wyłącznik, przewodniki; obwód rysuje się jeszcze bez symboli; Year 6 (s. 34) – jasność żarówki a liczba i napięcie ogniw, symbole, zmiana jednego elementu naraz; w uwagach do programu (notes and guidance, non-statutory): „Note: Pupils are expected to learn only about series circuits, not parallel circuits.”; obwody równoległe i elektromagnes – dopiero key stage 3 (11–14 lat; program KS3, s. 12). (5) Szwajcaria: Lehrplan 21 – wspólny program 21 kantonów niemiecko- i wielojęzycznych (nie całej Szwajcarii); cytujemy wersję Zurychu (zh.lehrplan.ch, NMG, 13.03.2017, s. 42 druku), 2. cykl = kl. 3–6: NMG.5.2.1c (prąd porównany do płynącej wody – „Analogie zu strömendem Wasser”; rury i pompa to nasze porównanie), 1d „können verzweigte Stromkreise als Serie- oder Parallelschaltung aufbauen” (treść obowiązkowa), 1e schematy, 1f np. „zwei statt ein Lämpchen, in Serie statt parallel”, 2d elektromagnes „unter Anleitung”, np. śruba owinięta drutem. SPOSÓB UCZENIA I BŁĘDNE PRZEKONANIA – lekcje Oak National Academy (thenational.academy; publiczna platforma lekcji, nie program; OGL v3.0 – parafrazujemy i linkujemy): Year 4 „Building simple circuits” i „Troubleshooting problems with circuits” (niepełny obwód: jeden przewód do baterii, oba do jednego bieguna, krokodylek nie na metalu; brzęczyk działa tylko w jednym kierunku); Year 6 „Components and simple circuits” („Electricity is stored within a cell or battery”), „Investigating voltage” („The voltage of a cell is proportional to the size of the cell”; za wysokie napięcie przepala żarówkę), „Variables in electric circuits” (więcej żarówek – słabiej; żarówka świeci tak samo w każdym miejscu pętli), „Circuit symbols and diagrams” (schemat rysowany jak mapa albo w 3D). WIEDZA (zpe.gov.pl): „Połączenie szeregowe odbiorników” i „Połączenie równoległe odbiorników” (fizyka SP: wykręcona żarówka, równolegle jaśniej niż szeregowo przy tym samym napięciu, w szeregu napięcie się dzieli, a natężenie w pętli jest wszędzie takie samo, oświetlenie w domu – równolegle), „Pole magnetyczne wokół przewodnika z prądem. Elektromagnesy i ich zastosowanie” (zwojnica, rdzeń i źródło prądu; gwóźdź, drut, igła magnetyczna; dźwig na złomowisku, zamek elektryczny), „Urządzenia elektryczne” (bateria ok. 1,5 V, zwykłych baterii nie ładować, symbole), „Równoległe łączenie ogniw” i „Szeregowe łączenie ogniw” (liceum: napięcie ogniw równoległych jak jednego, prąd można czerpać dłużej; ogniwo odwrócone obniża napięcie szeregu), film samouczek „Charakterystyka napięciowo-prądowa źródła napięcia” (liceum: prąd zwarcia może rozgrzać, a nawet stopić baterię alkaliczną). BEZPIECZEŃSTWO: MEXT (bez zwarcia, bez mieszania baterii), ZPE (zwarcie; „Ostrożnie z prądem!”), Oak (nadzór dorosłego); zasady „elektromagnes z gwoździa podłączasz tylko na kilka sekund”, „tylko zwykłe baterie alkaliczne albo cynkowo-węglowe, nowe, z jednego opakowania – nie akumulatorki i nie litowe” i „równolegle zawsze plus do plusa (odwrócona bateria to zwarcie)” – nasze, z wiedzy o zwarciu (ZPE, film samouczek, polecenie 2: prąd zwarcia zależy od rodzaju baterii – porównanie baterii litowej, alkalicznej i niklowo-kadmowej). Model w widżecie (idealne baterie, jednakowe żarówki, siła elektromagnesu rosnąca z liczbą zwojów i baterii, liczby spinaczy) i liczby w kartach „Zrób” – nasze; jasność „tak jak jedna żarówka” przy połączeniu równoległym dotyczy idealnej baterii.`,
         theory: `

@@ -1499,5 +1499,68 @@ window.WIDGETS = (() => {
     setTryb(tryb);
   }
 
-  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga };
+  // --- Prosty obwód (ścieżka „Świat”, dział „Czy żarówka się zaświeci?”): ustaw przewody i to, co jest w przerwie, przewidź, sprawdź ---
+  // Rysunek i reguła świecenia: window.SW_OBWOD z js/dane/swiat/elektrycznosc.js (te same rysunki co w pytaniach quizu).
+  // p.mids – lista rzeczy do wstawienia w przerwę (klucze SW_OBWOD.mid); p.fixed – przewody stale do minusa i plusa (tylko przerwa);
+  // p.a, p.b, p.mid – ustawienie początkowe.
+  function obwod(el, p) {
+    const O = window.SW_OBWOD;
+    if (!O) { el.innerHTML = '<p class="muted">Ten widżet działa w ścieżce „Świat”.</p>'; return; }
+    const mids = p.mids || ['drut', 'wyl-on', 'wyl-off', 'przerwa'];
+    const POL = { '+': 'plus', '-': 'minus', 0: 'nigdzie' };
+    const st = { a: p.fixed ? '-' : p.a || '-', b: p.fixed ? '+' : p.b || '+', mid: p.mid || mids[0] };
+    let guess = null;
+    const trials = [];
+    const grp = (k, label) => `<div class="controls obset" data-g="${k}"><span>${label}</span>${['+', '-', '0'].map((v) => `<button class="btn" data-k="${k}" data-v="${v}">${POL[v]}</button>`).join('')}</div>`;
+    el.innerHTML = `${p.fixed ? '' : grp('a', 'Przewód od gwintu:') + grp('b', 'Przewód od stopki:')}
+      <div class="controls obset"><label>W przerwie: <select id="obmid">${mids.map((m) => `<option value="${m}">${O.mid[m].label || 'zwykły przewód'}</option>`).join('')}</select></label></div>
+      <div class="svgbox"></div>
+      <div class="controls obguess"><span>Przewiduj:</span><button class="btn" data-p="1">💡 zaświeci</button><button class="btn" data-p="0">🌑 nie zaświeci</button></div>
+      <div class="readout" aria-live="polite"></div><div class="mlog"></div>`;
+    const box = el.querySelector('.svgbox');
+    const out = el.querySelector('.readout');
+    const sel = el.querySelector('#obmid');
+    sel.value = st.mid;
+    function why() {
+      const m = O.mid[st.mid];
+      if (st.a === '0' || st.b === '0') return 'Jeden przewód niczego nie dotyka – pętla nie jest zamknięta.';
+      if (st.a === st.b) return `Oba przewody są przy ${st.a === '+' ? 'plusie' : 'minusie'} – prąd nie ma drogi do drugiego bieguna.`;
+      if (st.mid === 'wyl-off') return 'Wyłącznik jest wyłączony – zrobił przerwę w pętli.';
+      if (st.mid === 'przerwa') return 'W pętli jest przerwa – a powietrze nie przewodzi prądu.';
+      if (!m.cond) return `${m.label[0].toUpperCase() + m.label.slice(1)} to izolator – nie przepuszcza prądu.`;
+      if (m.metal) return `Pętla jest zamknięta: ${m.label} jest z metalu, a metal przewodzi prąd.`;
+      if (st.mid === 'wyl-on') return 'Pętla jest zamknięta – wyłącznik jest włączony.';
+      return 'Pętla jest zamknięta: od plusa, przez żaróweczkę, do minusa.';
+    }
+    function draw() {
+      box.innerHTML = O.svg(st.a, st.b, st.mid, guess == null ? undefined : O.lit(st.a, st.b, st.mid));
+      el.querySelectorAll('.obset .btn').forEach((b) => { const on = st[b.dataset.k] === b.dataset.v; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    }
+    function reset() {
+      guess = null;
+      el.querySelectorAll('.obguess .btn').forEach((x) => (x.disabled = false));
+      out.innerHTML = 'Ustaw obwód, a potem przewidź: zaświeci czy nie?';
+      draw();
+    }
+    function renderLog() {
+      el.querySelector('.mlog').innerHTML = trials.length ? `<table class="worksheet"><tr>${p.fixed ? '' : '<th>Gwint</th><th>Stopka</th>'}<th>W przerwie</th><th>Przewiduję</th><th>Wynik</th></tr>
+        ${trials.slice(-6).map((t) => `<tr>${p.fixed ? '' : `<td>${POL[t.a]}</td><td>${POL[t.b]}</td>`}<td>${O.mid[t.mid].label || 'przewód'}</td><td>${t.g ? '💡' : '🌑'}</td><td>${t.r ? '💡' : '🌑'}${t.g === t.r ? ' ✅' : ''}</td></tr>`).join('')}</table>
+        <p class="muted">💡 świeci · 🌑 nie świeci</p>` : '';
+    }
+    el.querySelectorAll('.obset .btn').forEach((b) => (b.onclick = () => { st[b.dataset.k] = b.dataset.v; reset(); }));
+    sel.onchange = () => { st.mid = sel.value; reset(); };
+    el.querySelectorAll('.obguess .btn').forEach((b) => (b.onclick = () => {
+      if (guess != null) return; // najpierw przewidywanie, potem wynik – zmień ustawienie, żeby przewidzieć jeszcze raz
+      guess = b.dataset.p === '1';
+      const r = O.lit(st.a, st.b, st.mid);
+      trials.push({ a: st.a, b: st.b, mid: st.mid, g: guess, r });
+      out.innerHTML = `${guess === r ? '✅ Dobrze przewidziane!' : '🤔 Wyszło inaczej – to też odkrycie!'} ${r ? '💡 Świeci.' : '🌑 Nie świeci.'} ${why()} <span class="muted">Zmień coś i przewidź jeszcze raz.</span>`;
+      el.querySelectorAll('.obguess .btn').forEach((x) => (x.disabled = true));
+      draw();
+      renderLog();
+    }));
+    reset();
+  }
+
+  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga, obwod };
 })();

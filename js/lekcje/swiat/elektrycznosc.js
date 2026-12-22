@@ -1,4 +1,4 @@
-/* Lekcje – 🌍 Świat, elektryczność i sterowanie. Klucze: 'elektrycznosc/magnesy', 'elektrycznosc/obwody', 'elektrycznosc/czujniki'. Format: docs/LEKCJE.md
+/* Lekcje – 🌍 Świat, elektryczność i sterowanie. Klucze: 'elektrycznosc/magnesy', 'elektrycznosc/obwod', 'elektrycznosc/obwody', 'elektrycznosc/czujniki'. Format: docs/LEKCJE.md
  * Treści oparte na działach z js/dane/swiat/elektrycznosc.js (ścieżka poza podstawą, źródła w polu basis). */
 window.LESSONS = window.LESSONS || {};
 
@@ -118,6 +118,112 @@ window.LESSONS['elektrycznosc/magnesy'] = [
     remember: 'Żelazo przy magnesie samo staje się magnesem.',
     hook: 'Magnes „pożycza” igle swoją moc – a igła na wodzie szuka północy.',
     check: { q: 'Czego potrzebujesz do kompasu z igły?', options: ['igły, magnesu, korka i miski z wodą', 'igły, kleju, farby i kartki'], answer: 0, explain: 'Igłę pocierasz magnesem, wbijasz w korek i kładziesz na wodzie – może się wtedy swobodnie obracać.' },
+  },
+];
+
+window.LESSONS['elektrycznosc/obwod'] = [
+  {
+    title: 'Bateria, przewód, żaróweczka',
+    svg: `<svg viewBox="0 0 400 160" role="img" aria-label="Części obwodu: bateria z dwoma biegunami, plusem i minusem; przewód z krokodylkami na obu końcach; żaróweczka z metalowym gwintem z boku i metalową stopką na dole">
+      <text x="20" y="26" class="tx-b">Części obwodu</text>
+      <rect x="20" y="60" width="110" height="40" rx="6" class="f2 s2 sw"/><rect x="130" y="70" width="10" height="20" rx="2" class="f2 s2 sw"/>
+      <g class="tx-b" text-anchor="middle"><text x="36" y="87">−</text><text x="118" y="87">+</text></g>
+      <text x="77" y="85" class="tx-s" text-anchor="middle">bateria</text>
+      <text x="80" y="124" class="tx-s" text-anchor="middle">plus i minus</text>
+      <path d="M172,80 H228" class="ln sw"/><path d="M160,72 L176,80 L160,88 z" class="f5 s5 sw"/><path d="M240,72 L224,80 L240,88 z" class="f5 s5 sw"/>
+      <text x="200" y="124" class="tx-s" text-anchor="middle">przewód</text>
+      <circle cx="330" cy="56" r="24" class="bg ln sw"/><rect x="318" y="78" width="24" height="22" rx="3" class="f5 s5 sw"/><rect x="325" y="100" width="10" height="7" rx="2" class="f5 s5 sw"/>
+      <g class="tx-s" text-anchor="end"><text x="312" y="94">gwint</text><text x="318" y="112">stopka</text></g>
+      <text x="330" y="136" class="tx-s" text-anchor="middle">żaróweczka</text>
+    </svg>`,
+    text: `<p>W Japonii w 3. klasie, a w Anglii w Year 4 – czyli w wieku 8–9 lat – dzieci budują pierwszy obwód. Potrzebne są: <b>bateria</b>, <b>przewody</b> i <b>żaróweczka</b>.</p>
+      <p>Bateria ma dwa końce – <b>bieguny</b>: <b>plus</b> i <b>minus</b>. Żaróweczka ma dwa metalowe miejsca na przewody: <b>gwint</b> z boku i <b>stopkę</b> na dole.</p>`,
+    remember: 'Bateria: plus i minus. Żaróweczka: gwint i stopka.',
+    hook: 'Dwa bieguny, dwa przewody, dwa miejsca w żaróweczce – w obwodzie wszystko chodzi parami.',
+    check: { q: 'Ile biegunów ma bateria?', options: ['2', '1', '3'], answer: 0, explain: 'Bateria ma dwa bieguny: plus i minus.' },
+  },
+  {
+    title: 'Obwód to zamknięta pętla',
+    svg: `<svg viewBox="0 0 400 230" role="img" aria-label="Obwód: bateria na dole, żaróweczka u góry. Przewód od gwintu żaróweczki idzie do minusa baterii, a przewód od stopki – do plusa. Strzałki pokazują, że prąd płynie dookoła zamkniętej pętli. Żaróweczka świeci">
+      <defs><marker id="a-swe-o2" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="t2"/></marker></defs>
+      <path d="M188,82 H80 V187 H150" class="ln sw" fill="none"/><path d="M200,99 V120 H320 V187 H258" class="ln sw" fill="none"/>
+      <circle cx="200" cy="50" r="24" class="f4 s4 sw"/>
+      <g class="ln sw"><path d="M200,18 V8"/><path d="M170,34 L162,28"/><path d="M230,34 L238,28"/></g>
+      <rect x="188" y="72" width="24" height="20" rx="3" class="f5 s5 sw"/><rect x="195" y="92" width="10" height="7" rx="2" class="f5 s5 sw"/>
+      <rect x="150" y="170" width="100" height="34" rx="5" class="f2 s2 sw"/><rect x="250" y="179" width="8" height="16" rx="2" class="f2 s2 sw"/>
+      <g class="tx-b" text-anchor="middle"><text x="268" y="170">+</text><text x="138" y="170">−</text></g>
+      <text x="200" y="192" class="tx-s" text-anchor="middle">bateria</text>
+      <g class="ln" fill="none"><path d="M336,176 V140" marker-end="url(#a-swe-o2)"/><path d="M300,106 H254" marker-end="url(#a-swe-o2)"/><path d="M64,100 V150" marker-end="url(#a-swe-o2)"/><path d="M96,201 H136" marker-end="url(#a-swe-o2)"/></g>
+      <text x="200" y="150" class="tx-b" text-anchor="middle">zamknięta pętla</text>
+      <text x="250" y="44" class="tx-b">świeci!</text>
+    </svg>`,
+    text: `<p>Żaróweczka świeci, gdy razem z baterią tworzy <b>zamkniętą pętlę</b>: od jednego bieguna, przez przewód, żaróweczkę i drugi przewód – do drugiego bieguna. Taka pętla to <b>obwód elektryczny</b>.</p>
+      <p>Angielskie dzieci mówią „complete loop” – pełna pętla. Japońskie poznają w 3. klasie słowo „obwód”.</p>`,
+    remember: 'Żaróweczka świeci tylko w zamkniętej pętli z baterią.',
+    hook: 'Jak kolejka na torze: jedzie, tylko gdy tor zamyka się w kółko.',
+  },
+  {
+    title: 'Zaświeci czy nie? Przewiduj!',
+    widget: { type: 'obwod', a: '+', b: '+', mids: ['drut', 'przerwa'] },
+    text: `<p>Tak uczą w Japonii: <b>porównaj</b> połączenia, przy których żaróweczka świeci i nie świeci. Ustaw przewody, najpierw <b>przewidź</b>, potem sprawdź.</p>
+      <p>Żaróweczka <b>nie</b> zaświeci, gdy przewód niczego nie dotyka, gdy oba przewody są przy <b>tym samym biegunie</b> albo gdy w pętli jest <b>przerwa</b>.</p>`,
+    remember: 'Jeden przewód do plusa, drugi do minusa – i pętla bez przerwy.',
+    hook: 'Dwa razy plus to jak dwa wejścia do sklepu bez wyjścia – prąd nie ma którędy wrócić.',
+    check: { q: 'Oba przewody od żaróweczki są przy minusie baterii. Czy żaróweczka zaświeci?', options: ['nie', 'tak'], answer: 0, explain: 'Prąd nie ma drogi do plusa – pętla nie jest zamknięta.' },
+  },
+  {
+    title: 'Wyłącznik robi przerwę',
+    svg: `<svg viewBox="0 0 400 180" role="img" aria-label="Po lewej wyłącznik włączony: metalowa klapka łączy dwa styki, pętla zamknięta, żaróweczka świeci. Po prawej wyłącznik wyłączony: klapka uniesiona, w przerwie jest powietrze, żaróweczka nie świeci">
+      <path d="M200,10 V170" class="ln-thin"/>
+      <g class="tx-b" text-anchor="middle"><text x="100" y="26">włączony</text><text x="300" y="26">wyłączony</text></g>
+      <circle cx="100" cy="66" r="20" class="f4 s4 sw"/><g class="ln sw"><path d="M100,38 V30"/><path d="M74,50 L67,45"/><path d="M126,50 L133,45"/></g>
+      <circle cx="300" cy="66" r="20" class="bg ln sw"/>
+      <path d="M20,124 H80 M120,124 H180" class="ln sw"/><path d="M80,124 H120" class="ln sw"/>
+      <circle cx="80" cy="124" r="4" class="bg ln sw"/><circle cx="120" cy="124" r="4" class="bg ln sw"/>
+      <path d="M220,124 H280 M320,124 H380" class="ln sw"/><path d="M280,124 L314,100" class="ln sw"/>
+      <circle cx="280" cy="124" r="4" class="bg ln sw"/><circle cx="320" cy="124" r="4" class="bg ln sw"/>
+      <g class="tx-s" text-anchor="middle"><text x="100" y="156">pętla zamknięta</text><text x="300" y="148">przerwa – powietrze</text><text x="300" y="166">nie przewodzi</text></g>
+    </svg>`,
+    text: `<p><b>Wyłącznik</b> robi albo zamyka <b>przerwę</b> w pętli. Włączony – metal łączy dwa styki, prąd płynie, żaróweczka świeci. Wyłączony – w przerwie jest <b>powietrze</b>, a ono nie przewodzi prądu.</p>
+      <p>Wyłączniki bywają różne: przyciski, suwaki, przełączniki z klapką. W Japonii dzieci budują własny przełącznik.</p>`,
+    remember: 'Wyłącznik otwiera i zamyka pętlę.',
+    hook: 'Wyłącznik to most zwodzony: opuszczony – prąd przejeżdża, podniesiony – stop.',
+    check: { q: 'Wyłącznik jest wyłączony. Czy żaróweczka świeci?', options: ['nie – w pętli jest przerwa', 'tak – wyłącznik nic nie zmienia'], answer: 0, explain: 'Wyłączony wyłącznik robi przerwę, więc prąd nie płynie.' },
+  },
+  {
+    title: 'Przewodnik czy izolator?',
+    widget: { type: 'obwod', fixed: true, mids: ['spinacz', 'gumka', 'folia', 'patyczek', 'lyzka', 'plastik', 'szklo'] },
+    text: `<p>Japońscy trzecioklasiści wkładają w przerwę obwodu różne rzeczy i zapisują wyniki w tabeli. Sprawdź i ty!</p>
+      <p><b>Przewodnik</b> przepuszcza prąd – to <b>wszystkie metale</b>. <b>Izolator</b> nie przepuszcza – np. plastik, guma, drewno, szkło. Dlatego kabel ma w środku metalowy drut, a na zewnątrz plastikową albo gumową osłonkę.</p>`,
+    remember: 'Metale przewodzą prąd. Plastik, guma, drewno i szkło – nie.',
+    hook: 'Metal to „autostrada” dla prądu, a plastik – „zamknięta brama”.',
+    check: { q: 'Która rzecz zamknie pętlę i zapali żaróweczkę?', options: ['stalowy spinacz', 'drewniany patyczek', 'gumka do mazania'], answer: 0, explain: 'Spinacz jest ze stali, a wszystkie metale przewodzą prąd.' },
+  },
+  {
+    title: 'Nie świeci? Szukaj błędu – bezpiecznie',
+    svg: `<svg viewBox="0 0 400 250" role="img" aria-label="Nie świeci? Sprawdzaj po kolei. Jeden: dwa bieguny – jeden przewód do plusa, drugi do minusa. Dwa: na metalu – krokodylek trzyma metal, nie plastikową osłonkę. Trzy: przerwa – wyłącznik włączony, nic nie jest odpięte. Cztery: cichy brzęczyk – odwróć go, działa tylko w jedną stronę. Na dole: tylko bateria 1,5 wolta i dorosły obok. Nigdy gniazdko w ścianie">
+      <text x="6" y="20" class="tx-b">Nie świeci? Sprawdzaj po kolei:</text>
+      <rect x="6" y="30" width="190" height="74" rx="10" class="f1 s1"/>
+      <text x="16" y="54" class="tx-b">🔋 Dwa bieguny?</text>
+      <text x="16" y="76" class="tx-s">jeden przewód do plusa,</text><text x="16" y="94" class="tx-s">drugi do minusa</text>
+      <rect x="204" y="30" width="190" height="74" rx="10" class="f3 s3"/>
+      <text x="214" y="54" class="tx-b">🐊 Na metalu?</text>
+      <text x="214" y="76" class="tx-s">krokodylek trzyma metal,</text><text x="214" y="94" class="tx-s">nie plastikową osłonkę</text>
+      <rect x="6" y="112" width="190" height="74" rx="10" class="f5 s5"/>
+      <text x="16" y="136" class="tx-b">✂️ Przerwa?</text>
+      <text x="16" y="158" class="tx-s">wyłącznik włączony,</text><text x="16" y="176" class="tx-s">nic nie jest odpięte</text>
+      <rect x="204" y="112" width="190" height="74" rx="10" class="f4 s4"/>
+      <text x="214" y="136" class="tx-b">🔔 Cichy brzęczyk?</text>
+      <text x="214" y="158" class="tx-s">odwróć go – działa</text><text x="214" y="176" class="tx-s">tylko w jedną stronę</text>
+      <rect x="6" y="196" width="388" height="50" rx="10" class="f2 s2 sw"/>
+      <text x="200" y="217" class="tx-b" text-anchor="middle">⚠️ Tylko bateria 1,5 V i dorosły obok</text>
+      <text x="200" y="238" class="tx-s" text-anchor="middle">Nigdy gniazdko w ścianie!</text>
+    </svg>`,
+    text: `<p>Lekcje z Anglii (Oak) radzą: gdy obwód nie działa, sprawdzaj <b>po kolei</b> i zmieniaj <b>jedną rzecz naraz</b> – tak pracuje elektryk.</p>
+      <p>Bezpiecznie: tylko <b>bateria 1,5 V</b> i dorosły obok. <b>Nigdy gniazdko</b> – prąd z gniazdka jest groźny dla życia. Nie łącz plusa z minusem samym przewodem – bateria i przewód się grzeją.</p>`,
+    remember: 'Szukaj błędu po kolei. Tylko bateria – nigdy gniazdko.',
+    hook: 'Elektryk jak detektyw: jeden ślad naraz.',
+    check: { q: 'Żaróweczka nie świeci. Co robisz?', options: ['sprawdzam po kolei, zmieniam jedną rzecz naraz', 'podłączam obwód do gniazdka w ścianie'], answer: 0, explain: 'Szukasz błędu po kolei. Gniazdka nigdy nie używasz – to groźne.' },
   },
 ];
 
