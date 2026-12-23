@@ -678,9 +678,9 @@
       ${list(a.kind === 'projekt' ? '🎯 Kryteria – po czym poznasz, że się udało' : '', a.kind === 'projekt' ? a.criteria : [])}
       ${list('🚧 Ograniczenia', a.constraints)}
       ${list('👣 Krok po kroku', a.steps, 'ol')}
-      ${tb ? `<h3>📝 Karta pracy</h3><div class="table-wrap"><table class="worksheet"><tr>${tb.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>
+      <div class="sheet">${tb ? `<h3>📝 Karta pracy</h3><div class="table-wrap"><table class="worksheet"><tr>${tb.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>
         ${tb.rows.map((r) => `<tr><td>${esc(r)}</td>${tb.cols.slice(1).map(() => '<td></td>').join('')}</tr>`).join('')}</table></div>` : ''}
-      ${a.conclusion ? `<h3>💡 Wniosek</h3><p>${esc(a.conclusion)}</p>` : ''}
+      ${a.conclusion ? `<h3>💡 Wniosek</h3><p>${esc(a.conclusion)}</p><div class="print-lines" aria-hidden="true"><i></i><i></i><i></i></div>` : ''}</div>
       ${a.expected ? `<details class="no-print"><summary>Zobacz, co powinno wyjść</summary><p>${esc(a.expected)}</p></details>` : ''}
       <div class="self no-print">${a.kind === 'projekt'
         ? `<h3>✔️ Samoocena – zaznacz spełnione kryteria</h3>${a.criteria.map((c, n) => `<label class="crit"><input type="checkbox" data-n="${n}"> ${esc(c)}</label>`).join('')}

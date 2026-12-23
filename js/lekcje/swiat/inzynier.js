@@ -11,7 +11,7 @@ window.LESSONS['inzynier/uczciwy-test'] = [
       <p>Dzieci w Anglii w wieku 7–9 lat uczą się, jak sprawdzać <b>uczciwie</b>.</p>`,
     remember: 'Gdy zmienia się wiele rzeczy, nie wiadomo, która zadziałała.',
     hook: 'Jak wyścig, w którym jeden biegnie po trawie, a drugi po błocie. To nie fair!',
-    check: { q: 'Ile rzeczy było innych na torze A i na torze B?', options: ['trzy', 'jedna', 'zero'], answer: 0, explain: 'Inne były: autko, górka i podłoga. To trzy rzeczy.' },
+    check: { q: 'Ile rzeczy było innych na torze A i na torze B?', options: ['jedna', 'trzy', 'zero'], answer: 1, explain: 'Inne były: autko, górka i podłoga. To trzy rzeczy.' },
   },
   {
     title: 'Zmień tylko jedną rzecz',
@@ -24,7 +24,7 @@ window.LESSONS['inzynier/uczciwy-test'] = [
       <p>Pytasz: „Czy autko zajedzie dalej na gładkiej podłodze niż na dywanie?”. Zmieniasz więc podłogę. Autko, górka i start są te same.</p>`,
     remember: 'Zmieniam jedno. Mierzę. Resztę zostawiam.',
     hook: 'Jedna zmiana – jedna odpowiedź.',
-    check: { q: 'Pytasz, czy wyższa górka pomaga. Co zmieniasz?', options: ['tylko górkę', 'górkę i autko', 'tylko podłogę'], answer: 0, explain: 'Pytanie jest o górkę, więc zmieniasz tylko górkę.' },
+    check: { q: 'Pytasz, czy wyższa górka pomaga. Co zmieniasz?', options: ['górkę i autko', 'tylko podłogę', 'tylko górkę'], answer: 2, explain: 'Pytanie jest o górkę, więc zmieniasz tylko górkę.' },
   },
   {
     title: 'Zaplanuj swój test',
@@ -41,10 +41,10 @@ window.LESSONS['inzynier/uczciwy-test'] = [
       <g class="tx-b"><text x="322" y="32">100 cm</text><text x="322" y="76">98 cm</text><text x="184" y="120">40 cm 😮</text><text x="322" y="164">101 cm</text></g>
     </svg>`,
     text: `<p>To samo autko, ta sama górka, ta sama podłoga. A raz wyszło tylko 40 cm. Może autko o coś zahaczyło? To <b>przypadek</b>.</p>
-      <p>Gdybyś zrobił lub zrobiła tylko tę jedną próbę, wniosek byłby zły. Dlatego <b>powtarzamy</b>.</p>`,
+      <p>Po jednej takiej próbie wniosek byłby zły. Dlatego <b>powtarzamy</b>.</p>`,
     remember: 'Powtórz próbę kilka razy. Zapisz wszystkie wyniki – dziwne też.',
     hook: 'Jeden raz to może być przypadek. Kilka razy – już wiadomo więcej.',
-    check: { q: 'Po co powtarzasz próbę?', options: ['żeby wynik nie był przypadkiem', 'żeby było głośniej'], answer: 0, explain: 'Gdy kilka wyników jest podobnych, możesz im bardziej ufać.' },
+    check: { q: 'Po co powtarzasz próbę?', options: ['żeby wybrać najlepszy wynik', 'żeby wynik nie był przypadkiem'], answer: 1, explain: 'Gdy kilka wyników jest podobnych, możesz im bardziej ufać.' },
   },
   {
     title: 'Wniosek, czyli odpowiedź',
@@ -57,7 +57,7 @@ window.LESSONS['inzynier/uczciwy-test'] = [
       <text x="200" y="172" class="tx-b" text-anchor="middle">💡 Wniosek</text><text x="200" y="195" class="tx" text-anchor="middle">na gładkiej podłodze jechało dalej</text>
     </svg>`,
     text: `<p>Wyniki wpisujesz do <b>tabeli</b> – od razu po każdej próbie. Potem patrzysz i mówisz <b>wniosek</b>, czyli odpowiedź na swoje pytanie.</p>
-      <p>Wyszło inaczej, niż myślisz? Świetnie! To nie błąd. To <b>odkrycie</b>.</p>`,
+      <p>Wyszło inaczej, niż myślisz? Badanie się udało! <b>Powtórz próbę.</b> Znowu tak samo? Masz <b>odkrycie</b>.</p>`,
     remember: 'Wniosek = odpowiedź na moje pytanie.',
     hook: 'Tabela pamięta za ciebie.',
     check: { q: 'Wyszło inaczej, niż przewidujesz. Co robisz?', options: ['zapisuję prawdziwy wynik', 'zmieniam wynik w tabeli'], answer: 0, explain: 'Zapisujesz to, co naprawdę wyszło. Tak się uczysz.' },
@@ -76,8 +76,8 @@ window.LESSONS['inzynier/uczciwy-test'] = [
     </svg>`,
     text: `<p>W <b>Japonii</b> w 5. klasie dzieci badają wahadło. Raz zmieniają tylko ciężar, raz tylko długość nitki. Okazuje się, że liczy się <b>długość</b>, a nie ciężar!</p>
       <p>W części stanów <b>USA</b> dzieci testują swoje modele. Szukają słabego miejsca i je poprawiają. A astronom nie przesunie gwiazdy – on <b>obserwuje</b>. To też badanie.</p>`,
-    remember: 'Sprawdzaj, zamiast zgadywać. Potem popraw i sprawdź znowu.',
-    hook: 'Nie zgaduj – sprawdź!',
-    check: { q: 'Badasz, czy ciężar zmienia czas wahadła. Co zostawiasz takie samo?', options: ['długość nitki', 'ciężar'], answer: 0, explain: 'Zmieniasz tylko ciężar, więc nitka musi być tak samo długa.' },
+    remember: 'Przewiduj i sprawdzaj. Potem popraw i sprawdź znowu.',
+    hook: 'Przewiduj, a potem sprawdź!',
+    check: { q: 'Badasz, czy ciężar zmienia czas wahadła. Co zostawiasz takie samo?', options: ['ciężar', 'długość nitki'], answer: 1, explain: 'Zmieniasz tylko ciężar, więc nitka musi być tak samo długa.' },
   },
 ];

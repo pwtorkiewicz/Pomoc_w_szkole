@@ -179,6 +179,7 @@ small.muted, .muted { color: var(--muted); font-size: .85rem; }
 .activity .safety { background: var(--c2); border: 1px solid var(--c2s); border-radius: 12px; padding: 8px 14px; margin: 12px 0; }
 .activity .safety ul { margin: 4px 0; padding-left: 1.2em; }
 .activity .table-wrap { overflow-x: auto; }
+.print-lines { display: none; }
 .worksheet { border-collapse: collapse; width: 100%; }
 .worksheet th, .worksheet td { border: 1px solid var(--border); padding: 8px; text-align: left; min-width: 64px; height: 2.2em; }
 .worksheet th { background: var(--c4); }
@@ -398,7 +399,10 @@ details.report pre { white-space: pre-wrap; word-break: break-word; font: inheri
   .vis.info { border: none; break-inside: avoid; }
   .activity .safety { background: #fff; }
   .worksheet th { background: #f2f2f2; }
-  .activity .table-wrap { break-inside: avoid; }
+  .activity .sheet, .activity .table-wrap { break-inside: avoid; }
+  .activity h3 { break-after: avoid; }
+  .print-lines { display: block; }
+  .print-lines i { display: block; height: 2.2em; border-bottom: 1px solid #999; }
 }
 .widget .mlog { margin-top: 10px; overflow-x: auto; }
 .widget .mlog .worksheet { font-size: .9rem; } .widget .mlog .worksheet th, .widget .mlog .worksheet td { min-width: 0; padding: 6px; }
@@ -436,6 +440,7 @@ details.report pre { white-space: pre-wrap; word-break: break-word; font: inheri
 .vis .ob-slaba { fill: var(--c4s); fill-opacity: .4; }
 .vis .ob-wezel { fill: var(--text); }
 .vis .ob-gruba { stroke-width: 6; }
+.widget .utpyt .btn { margin: 2px; padding: 8px 12px; white-space: normal; }
 .widget .utset span, .widget .obset .controls span, .widget .obguess span { font-weight: 600; }
 .widget .obsel { font: inherit; padding: 9px 10px; min-height: 44px; border-radius: 10px; border: 1px solid var(--muted); background: var(--surface, var(--bg)); color: var(--text); }
 .widget .readout:focus, .widget .mlog:focus { outline: none; }
