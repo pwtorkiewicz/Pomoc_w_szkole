@@ -1,6 +1,79 @@
-/* Lekcje – 🌍 Świat, informacja i algorytmy. Klucze: 'informacja/bramki-logiczne', 'informacja/polsumator'. Format: docs/LEKCJE.md
+/* Lekcje – 🌍 Świat, informacja i algorytmy. Klucze: 'informacja/obrazek', 'informacja/bramki-logiczne', 'informacja/polsumator'. Format: docs/LEKCJE.md
  * Treści oparte na dziale z js/dane/swiat/informacja.js (ścieżka poza podstawą, źródła w polu basis). */
 window.LESSONS = window.LESSONS || {};
+
+window.LESSONS['informacja/obrazek'] = [
+  {
+    title: 'Obrazek to siatka kratek',
+    svg: window.SW_PIX.svg(window.SW_PIX.serce, { bits: true, label: 'Serce na siatce 8 na 8 kratek. Obok każdego wiersza stoi jego kod: jedynka to kratka czarna, zero to kratka biała. Na przykład szósty wiersz: dwie białe, cztery czarne, dwie białe, czyli 00111100' }),
+    text: `<p>Obrazek na ekranie składa się z maleńkich kratek – <b>pikseli</b>. W obrazku czarno-białym każda kratka potrzebuje tylko jednej cyfry: <b>1 – czarna</b>, <b>0 – biała</b>. Taka cyfra to <b>bit</b>.</p>
+      <p>W standardach, które przyjęła część stanów USA, siatka z zer i jedynek to przykład dla <b>4. klasy</b>. Polska podstawa mówi o komputerowym zapisie liczb i liter (klasy 7–8), ale nie obrazka.</p>`,
+    remember: 'Piksel – jedna kratka. Bit – jedna cyfra: 0 albo 1.',
+    hook: 'Jak zamalowywanie kratek w zeszycie według tajnej listy.',
+    check: { q: 'Jaki kod ma wiersz: biała, czarna, czarna, biała?', options: ['0110', '1001', '0101'], answer: 0, explain: 'Biała to 0, czarna to 1: 0, 1, 1, 0.' },
+  },
+  {
+    title: 'Narysuj i zobacz kod',
+    widget: { type: 'piksele', tryb: 'rysuj' },
+    text: `<p>Klikaj kratki i patrz, jak zmienia się kod wiersza. Kratki zapisujemy <b>od lewej do prawej, wiersz po wierszu, z góry na dół</b> – jak tekst w książce.</p>
+      <p>Obrazek 8 × 8 to zawsze 8 · 8 = <b>64 bity</b>, nawet gdy jest cały biały: białe kratki też trzeba zapisać.</p>`,
+    remember: 'Czarno-biały obrazek: tyle bitów, ile kratek (wiersze · kolumny).',
+    hook: 'Zero to też wiadomość: „tu jest biało”.',
+    check: { q: 'Ile bitów ma czarno-biały obrazek 5 × 5?', options: ['25', '10', '5'], answer: 0, explain: '5 · 5 = 25 kratek, każda po jednym bicie.' },
+  },
+  {
+    title: 'Odczytaj tajny obrazek',
+    widget: { type: 'piksele', tryb: 'odczytaj' },
+    text: `<p>Teraz odwrotnie: masz sam kod. <b>Zamaluj kratki, w których stoi 1.</b> Tak pracuje odbiorca – <b>odkodowuje</b> wiadomość.</p>
+      <p>Uda się, bo znacie tę samą <b>umowę</b>. Gdyby odbiorca myślał, że 1 to biały, zobaczyłby zamienione kolory.</p>`,
+    remember: 'Nadawca i odbiorca muszą mieć tę samą umowę.',
+    hook: 'Kod bez umowy jest jak skrzynia bez klucza.',
+  },
+  {
+    title: 'Gdzie kończy się wiersz?',
+    widget: { type: 'piksele', tryb: 'szerokosc' },
+    text: `<p>Przez kabel albo radio bity idą <b>jeden za drugim</b>, w jednym długim ciągu. Odbiorca musi wiedzieć, po ilu zacząć nowy wiersz. Przesuwaj suwak i znajdź dobrą <b>szerokość</b>.</p>
+      <p>Dlatego razem z bitami wysyła się rozmiar obrazka. Podobny kłopot jest, gdy jeden bit się <b>zgubi</b>: wszystkie następne przesuną się o jedno miejsce.</p>`,
+    remember: 'Bity + szerokość = obrazek. Sama kolejka bitów nie wystarczy.',
+    hook: 'Jak wiersz piosenki zapisany bez przejścia do nowej linijki – nie widać, gdzie się łamie.',
+    check: { q: 'Jeden bit zamienił się z 0 na 1, ale żaden się nie zgubił. Co jest źle?', options: ['jeden piksel', 'cały obrazek'], answer: 0, explain: 'Każdy bit opisuje jedną kratkę. Reszta zostaje na swoich miejscach.' },
+  },
+  {
+    title: 'Więcej kolorów – więcej bitów',
+    svg: `<svg viewBox="0 0 400 216" role="img" aria-label="Po lewej jeden bit na piksel: 0 – biały, 1 – czarny, razem 2 kolory. Po prawej dwa bity na piksel: 00 – biały, 01 – czerwony, 10 – zielony, 11 – czarny, razem 4 kolory. Na dole: każdy dodatkowy bit podwaja liczbę kolorów – 2, 4, 8">
+      <rect x="6" y="6" width="188" height="156" rx="10" class="f1 s1"/><rect x="206" y="6" width="188" height="156" rx="10" class="f5 s5"/>
+      <g class="tx-b" text-anchor="middle"><text x="100" y="32">1 bit na piksel</text><text x="300" y="32">2 bity na piksel</text></g>
+      <rect x="50" y="48" width="36" height="36" class="fl-w ln"/><rect x="114" y="48" width="36" height="36" class="px-k ln"/>
+      <g class="tx-b" text-anchor="middle"><text x="68" y="106">0</text><text x="132" y="106">1</text></g>
+      <rect x="216" y="48" width="36" height="36" class="fl-w ln"/><rect x="260" y="48" width="36" height="36" class="fl-r ln"/><rect x="304" y="48" width="36" height="36" class="fl-g ln"/><rect x="348" y="48" width="36" height="36" class="px-k ln"/>
+      <g class="tx-b" text-anchor="middle"><text x="234" y="106">00</text><text x="278" y="106">01</text><text x="322" y="106">10</text><text x="366" y="106">11</text><text x="100" y="144">2 kolory</text><text x="300" y="144">4 kolory</text></g>
+      <rect x="6" y="172" width="388" height="38" rx="10" class="f4 s4"/>
+      <text x="200" y="197" class="tx-b" text-anchor="middle">+1 bit = 2 razy więcej kolorów</text>
+    </svg>`,
+    text: `<p>Jeden bit ma tylko dwie możliwości, więc wystarcza na <b>dwa</b> kolory. Dwa bity to cztery możliwości: 00, 01, 10, 11 – <b>cztery</b> kolory. Trzy bity – <b>osiem</b>. Które kolory przypiszesz kodom, to znowu kwestia umowy.</p>
+      <p>Lekcje Oak ostrzegają przed częstym błędem: <b>1 piksel to nie zawsze 1 bit</b>. Obrazek 10 × 10 w 4 kolorach ma 100 pikseli, ale <b>200 bitów</b>.</p>`,
+    remember: 'Bity obrazka = wiersze · kolumny · bity na piksel.',
+    hook: 'Jeden włącznik – 2 ustawienia. Dwa włączniki – 4. Trzy – 8.',
+    check: { q: 'Ile kolorów da się zapisać 3 bitami na piksel?', options: ['8', '6', '3'], answer: 0, explain: '2 · 2 · 2 = 8: od 000 do 111.' },
+  },
+  {
+    title: 'Który sposób najlepszy? Porównaj!',
+    svg: `<svg viewBox="0 0 400 262" role="img" aria-label="Trzy sposoby przesyłania informacji wzorem. Bębny: umówione uderzenia. Siatka: jedynki i zera, przesyła obrazek. Alfabet Morse’a: kropki i kreski, przesyła tekst, na przykład KOT. Na dole pytania do porównania: czy jest szybko, czy jest mało błędów, czy działa tam, gdzie jesteś">
+      <rect x="6" y="6" width="388" height="54" rx="10" class="f2 s2"/><rect x="6" y="68" width="388" height="54" rx="10" class="f1 s1"/><rect x="6" y="130" width="388" height="54" rx="10" class="f5 s5"/>
+      <g class="tx-b"><text x="18" y="39">🥁 Bębny</text><text x="18" y="101">🔲 Siatka</text><text x="18" y="163">📡 Morse</text></g>
+      <g class="tx"><text x="140" y="39">umówione uderzenia</text><text x="140" y="101">1 0 0 1 → obrazek</text><text x="140" y="154">— • — / — — — / —</text></g>
+      <text x="140" y="175" class="tx-s">K, O, T – tekst</text>
+      <rect x="6" y="194" width="388" height="62" rx="10" class="f4 s4 sw"/>
+      <text x="200" y="218" class="tx-b" text-anchor="middle">Jak porównać?</text>
+      <text x="200" y="243" class="tx" text-anchor="middle">szybko? mało błędów? działa tutaj?</text>
+    </svg>`,
+    text: `<p>Amerykański standard dla 4. klasy nie pyta o jedną dobrą odpowiedź. Każe <b>wymyślić kilka sposobów</b> przesłania informacji wzorem i je <b>porównać</b>. Przykłady: bębny, siatka z 1 i 0, <b>alfabet Morse’a</b> – litery z krótkich i długich sygnałów.</p>
+      <p>Tak myśli inżynier: najpierw ustal, co jest ważne, potem <b>sprawdź</b> i wybierz. W hałasie lepsze będzie światło niż klaskanie. Wypróbuj to w zakładce 🛠️ Zrób: „Obrazek przez pokój”.</p>`,
+    remember: 'Informację można przesłać różnymi wzorami. Najlepszy sposób wybierasz po próbach.',
+    hook: 'Trzy pytania inżyniera: szybko? bez błędów? czy tu zadziała?',
+    check: { q: 'Wysyłasz wiadomość w bardzo głośnym miejscu, ale dobrze się widzicie. Co wybierzesz?', options: ['błyski latarki', 'ciche klaskanie', 'szeptanie cyfr'], answer: 0, explain: 'Hałas zagłusza dźwięki, a światło nadal widać.' },
+  },
+];
 
 window.LESSONS['informacja/bramki-logiczne'] = [
   {

@@ -6,12 +6,245 @@
   const NC = 'National curriculum in England: computing programmes of study, key stages 3 and 4 (Department for Education, wrzesień 2013, dokument DFE-00191-2013, gov.uk – obowiązujący, sprawdzone 14.11.2026)';
   const TF = ['Prawda', 'Fałsz'];
 
+  // Obrazki z pikseli – wspólne dla pytań, lekcji i widżetu „piksele” (window.SW_PIX). Umowa w całym dziale: 1 = czarny, 0 = biały.
+  // rows – wiersze jako napisy z 0 i 1; o.bits – true: kod obok każdego wiersza, 'mark': „?” przy zaznaczonym wierszu; o.mark – numer wiersza (od 0).
+  const PIX = {
+    serce: ['01100110', '11111111', '11111111', '11111111', '01111110', '00111100', '00011000', '00000000'],
+    buzia: ['00111100', '01000010', '10100101', '10000001', '10100101', '10011001', '01000010', '00111100'],
+    domek: ['00011000', '00111100', '01111110', '11111111', '01111110', '01100110', '01100110', '01100110'],
+    kotek: ['10000001', '11000011', '11111111', '11011011', '11111111', '11100111', '01111110', '00111100'],
+    choinka: ['0001000', '0011100', '0111110', '0011100', '0111110', '1111111', '0001000', '0001000'],
+    svg(rows, o = {}) {
+      const n = Math.max(...rows.map((r) => r.length));
+      const c = Math.min(28, Math.floor((o.bits ? 240 : 300) / n));
+      const x0 = o.bits ? 30 : Math.round((400 - n * c) / 2);
+      const kol = (b) => (b === '1' ? 'czarny' : 'biały');
+      const label = o.label || `Obrazek z kratek. ${rows.map((r, i) => `Wiersz ${i + 1}: ${[...r].map(kol).join(', ')}`).join('. ')}`;
+      return `<svg viewBox="0 0 400 ${rows.length * c + 16}" role="img" aria-label="${label}">
+        ${rows.map((r, y) => [...r].map((b, x) => `<rect x="${x0 + x * c}" y="${8 + y * c}" width="${c}" height="${c}" class="${b === '1' ? 'px-k' : 'fl-w'} ln-thin"/>`).join('')).join('')}
+        ${o.bits ? rows.map((r, y) => (o.bits === true || o.mark === y ? `<text x="${x0 + n * c + 18}" y="${8 + y * c + c / 2 + 6}" class="tx-b">${o.bits === true ? r : '← ?'}</text>` : '')).join('') : ''}
+        ${o.mark != null ? `<rect x="${x0}" y="${8 + o.mark * c}" width="${n * c}" height="${c}" class="s2 sw" fill="none"/>` : ''}
+      </svg>`;
+    },
+  };
+  window.SW_PIX = PIX;
+  const cyt = (s) => [...s].map((b) => (b === '1' ? 'jeden' : b === '0' ? 'zero' : b)).join(' '); // kod czytany cyfra po cyfrze
+
   window.SUBJECTS.push({
     id: 'informacja',
     name: 'Informacja i algorytmy',
     icon: '💻',
     color: '#6c4fc2',
     topics: [
+      // ------------------------------------------------------------------
+      {
+        id: 'obrazek',
+        name: 'Obrazek z zer i jedynek',
+        level: 2,
+        age: [9, 12],
+        where: 'USA – standardy przyrodnicze NGSS (przyjęte przez część stanów), 4. klasa: przesyłanie informacji wzorami, np. obrazka siatką z zer i jedynek; Szwajcaria – Lehrplan 21 (wspólny program kantonów niemiecko- i wielojęzycznych; sprawdzona wersja Zurychu), 2. cykl (kl. 3–6): cyfrowy zapis tekstu, liczb, obrazu i dźwięku; Anglia – computing, key stage 3 (11–14 lat): obrazy zapisane cyframi dwójkowymi',
+        basis: `Poza polską podstawą programową – ścieżka „Świat” (decyzja rodzica). Dział według standardu „różnicy” (decyzja rodzica 14.11.2026). Research 23.12.2026 – cytaty i adresy: docs/research/research_notes/Obrazek z zer i jedynek – standard różnicy/zrodla.md; tłumaczenia – nasze. POLSKA (tekst podstaw, eli.gov.pl, przeszukany pełnotekstowo): Dz.U. 2024 poz. 996, informatyka kl. IV–VI – ilustracje w edytorze grafiki (II.3a, s. 198), kl. VII–VIII, I.3 (s. 200) – „przedstawia sposoby reprezentowania w komputerze wartości logicznych, liczb naturalnych (system binarny), znaków (kody ASCII) i tekstów”; Dz.U. 2026 poz. 378, kl. IV–VI – ilustracje w edytorze grafiki (3.1, s. 255), kl. VII–VIII – to samo o liczbach i znakach (1.5) oraz edycja grafiki rastrowej i wektorowej (3.1, s. 257). O zapisie obrazu za pomocą bitów wymagania szkoły podstawowej nie mówią. INNE KRAJE: (1) USA – Next Generation Science Standards, 4-PS4-3 (nextgenscience.org): „Generate and compare multiple solutions that use patterns to transfer information”; wyjaśnienie: „Examples of solutions could include drums sending coded information through sound waves, using a grid of 1’s and 0’s representing black and white to send information about a picture, and using Morse code to send text” – siatka, bębny i alfabet Morse’a to przykłady; idea PS4.C: „Digitized information can be transmitted over long distances without significant degradation. High-tech devices, such as computers or cell phones, can receive and decode information—convert it from digitized form to voice—and vice versa.” NGSS to standardy przyjmowane przez stany, nie program całych USA. (2) Szwajcaria – Lehrplan 21, wersja kantonu Zurych (zh.lehrplan.ch, 13.03.2017), MI.2.1.d, cykl 2: „kennen analoge und digitale Darstellungen von Daten (Text, Zahl, Bild und Ton)…”. (3) ${NC}, key stage 3: „understand how data of various types (including text, sounds and pictures) can be represented and manipulated digitally, in the form of binary digits”. SPOSÓB UCZENIA I BŁĘDNE PRZEKONANIE – Oak National Academy (publiczna platforma lekcji, nie program; OGL v3.0 – parafrazujemy), Year 9: „Representing images with binary data” (piksel, siatka wierszy i kolumn, 2 bity na piksel – 4 kolory) i „File size of digital images” (mit: „1 bit is always used to represent 1 pixel”; 10 × 10 pikseli i 4 kolory = 200 bitów = 25 bajtów; powiększony obraz robi się „pixelated”). WIEDZA (zpe.gov.pl): „Wstęp do grafiki komputerowej” (liceum: piksele w rzędach i kolumnach, każdy z informacją o kolorze; po powiększeniu widać pojedyncze piksele; głębia kolorów – liczba bitów na piksel, 2 do potęgi y kolorów; więcej kolorów – większy plik; kompresja bezstratna), „Alfabet Morse’a” (liceum: tabela kodów, sygnał krótki i długi, światło i dźwięk, najkrótsze kody dla liter częstych w angielskim). NASZE (wynika z reguły zapisu, sprawdzone kodem): obrazki i kody, umowa 1 = czarny i 0 = biały, przykłady ze złą szerokością, skutek zamiany i zgubienia bitu, skrócony zapis „ile kratek pod rząd”, kolory dla 00, 01, 10, 11, kryteria porównania sposobów. Wieku amerykańskich czwartoklasistów nie podajemy (brak w standardzie). Kart „Zrób” nie wykonaliśmy naprawdę.`,
+        theory: `
+          <p class="tip">🇵🇱 <b>W polskiej szkole</b> w klasach 4–6 rysujesz w edytorze grafiki, a w klasach 7–8 poznajesz, jak komputer zapisuje <b>liczby i litery</b>. Tego, jak zapisuje <b>obrazek</b> zerami i jedynkami, polska podstawa programowa nie wymaga. W standardach przyjętych przez część stanów USA to przykład dla 4. klasy.</p>
+          <h3>🌍 1. Obrazek to siatka kratek</h3>
+          <p>Obrazek na ekranie składa się z maleńkich kratek – <b>pikseli</b>. Leżą w <b>wierszach</b> i <b>kolumnach</b>, jak kratki w zeszycie. Gdy mocno powiększysz zdjęcie, zobaczysz je.</p>
+          <p>W obrazku czarno-białym każdy piksel ma jeden z dwóch kolorów. Wystarczy więc jedna cyfra: <b>1 – czarny</b>, <b>0 – biały</b>. Taka cyfra, 0 albo 1, to <b>bit</b>.</p>
+          <p>To <b>umowa</b>. Można umówić się odwrotnie, ale nadawca i odbiorca muszą mieć tę samą umowę. Inaczej czarne zamieni się z białym.</p>
+          <h3>🌍 2. Kod obrazka</h3>
+          <p>Zapisujesz kratki po kolei: <b>od lewej do prawej, wiersz po wierszu, z góry na dół</b>. Na przykład litera T na siatce 5 × 5:</p>
+          <div class="pis"><pre>1 1 1 1 1
+0 0 1 0 0
+0 0 1 0 0
+0 0 1 0 0
+0 0 1 0 0</pre></div>
+          <p>Ile to bitów? Tyle, ile kratek: 5 · 5 = <b>25 bitów</b>. Obrazek 8 × 8 to 8 · 8 = <b>64 bity</b>. Osiem bitów to <b>bajt</b>, więc 64 bity to 8 bajtów.</p>
+          <h3>🌍 3. Odbiorca musi znać szerokość</h3>
+          <p>Kod to jeden długi ciąg cyfr. Żeby odtworzyć obrazek, trzeba wiedzieć, <b>po ilu cyfrach zacząć nowy wiersz</b>. Przy złej szerokości te same bity dadzą bałagan.</p>
+          <h3>🌍 4. Więcej pikseli – więcej szczegółów</h3>
+          <p>Im więcej pikseli ma obrazek, tym więcej szczegółów może pokazać – i tym więcej bitów trzeba zapisać. Samo <b>powiększenie</b> gotowego obrazka nie dodaje szczegółów: kratki robią się tylko większe.</p>
+          <h3>🌍 5. A kolory?</h3>
+          <p>Jeden bit na piksel wystarcza tylko na <b>dwa</b> kolory. Na więcej kolorów trzeba więcej bitów na każdy piksel:</p>
+          <table>
+            <tr><th>Bity na piksel</th><th>Możliwe kody</th><th>Ile kolorów</th></tr>
+            <tr><td>1</td><td>0, 1</td><td>2</td></tr>
+            <tr><td>2</td><td>00, 01, 10, 11</td><td>4</td></tr>
+            <tr><td>3</td><td>000, 001, … 111</td><td>8</td></tr>
+          </table>
+          <p>Każdy dodatkowy bit <b>podwaja</b> liczbę kolorów. Obrazek 10 × 10 w 4 kolorach to 100 pikseli po 2 bity, czyli <b>200 bitów</b>.</p>
+          <h3>🌍 6. Krótszy zapis</h3>
+          <p>Wiersz 00111100 można zapisać krócej: „2 białe, 4 czarne, 2 białe”. Nic nie ginie – z tego opisu odtworzysz każdą kratkę. Zmniejszanie zapisu bez żadnej straty to <b>kompresja bezstratna</b>.</p>
+          <p>Taki zapis opłaca się przy długich jednakowych kawałkach. Przy szachownicy 01010101 trzeba by pisać „1 biała, 1 czarna, 1 biała…” – wyszłoby dłużej.</p>
+          <h3>🌍 7. Co, gdy coś się popsuje?</h3>
+          <ul>
+            <li><b>Jeden bit się zamieni</b> (0 na 1) – zły będzie tylko jeden piksel.</li>
+            <li><b>Jeden bit się zgubi</b> – wszystkie następne przesuną się o jedno miejsce i dalsza część obrazka się rozjedzie.</li>
+          </ul>
+          <h3>🌍 8. Trzy sposoby na wiadomość</h3>
+          <p>Amerykański standard dla 4. klasy każe <b>wymyślić kilka sposobów</b> przesłania informacji wzorem i je <b>porównać</b>. Podaje przykłady:</p>
+          <table>
+            <tr><th>Sposób</th><th>Wzór</th><th>Co prześlesz</th></tr>
+            <tr><td>🥁 bębny</td><td>umówione uderzenia</td><td>umówione wiadomości</td></tr>
+            <tr><td>🔲 siatka</td><td>1 i 0</td><td>obrazek</td></tr>
+            <tr><td>📡 alfabet Morse’a</td><td>kropki i kreski</td><td>tekst</td></tr>
+          </table>
+          <p>W <b>alfabecie Morse’a</b> każda litera to krótkie (•) i długie (—) sygnały – dźwięki albo błyski światła. Np. K to — • —, O to — — —, T to —. Litera E, częsta w języku angielskim, ma najkrótszy kod: jedną kropkę.</p>
+          <h3>Jak uczą tego w USA?</h3>
+          <p>Nie ma jednej dobrej odpowiedzi. Uczniowie ustalają, <b>co jest ważne</b> (np. żeby było szybko i bez błędów), <b>sprawdzają</b> różne sposoby i wybierają najlepszy. Dowiadują się też, że komputery i telefony odbierają takie zakodowane informacje i zamieniają je z powrotem, np. na głos.</p>
+          <h3>Jak uczą tego w Anglii i w Szwajcarii?</h3>
+          <p>W Anglii uczniowie w wieku 11–14 lat mają rozumieć, jak zapisać <b>tekst, dźwięk i obraz</b> cyframi 0 i 1. W Szwajcarii, w programie kantonów niemiecko- i wielojęzycznych, cyfrowy zapis obrazu i dźwięku pojawia się w klasach 3–6.</p>`,
+        infographicNote: 'Czytaj od góry: jak obrazek zamienia się w zera i jedynki – i z powrotem.',
+        infographic: {
+          type: 'kroki',
+          top: { kolor: 4, title: '🤝 Umowa', text: '1 = czarny, 0 = biały – ta sama u nadawcy i odbiorcy' },
+          items: [
+            { icon: '🔲', kolor: 1, title: 'Siatka', text: 'obrazek dzielisz na kratki – piksele' },
+            { icon: '✍️', kolor: 1, title: 'Kod', text: 'od lewej do prawej, wiersz po wierszu: 0 albo 1' },
+            { icon: '📡', kolor: 5, title: 'Wysyłanie', text: 'jeden ciąg bitów + szerokość obrazka' },
+            { icon: '🖼️', kolor: 3, title: 'Odczyt', text: 'odbiorca układa wiersze i zamalowuje jedynki' },
+            { icon: '🌈', kolor: 2, title: 'Więcej kolorów?', text: '2 bity na piksel – 4 kolory, 3 bity – 8' },
+          ],
+          bottom: { kolor: 4, title: '💡 Ile bitów?', text: 'wiersze · kolumny · bity na piksel' },
+        },
+        parent: {
+          goal: 'Dziecko rozumie, że obrazek w komputerze to siatka pikseli zapisana liczbami, umie zakodować i odczytać obrazek czarno-biały, policzyć jego bity i porównać różne sposoby przesyłania wiadomości. Podstawa programowa polskiej szkoły podstawowej mówi o zapisie liczb i znaków (kl. 7–8), ale nie obrazu.',
+          time: 'lekcja ok. 20 minut; „Obrazek przez pokój” ok. 30 minut; „Mozaika z kodem” ok. 40 minut',
+          mistakes: [
+            '„Jeden piksel to zawsze jeden bit” – tylko w obrazku dwukolorowym; na więcej kolorów trzeba więcej bitów (Oak, Year 9).',
+          ],
+          avoid: [
+            'System dwójkowy (zamiana liczb) nie jest tu potrzebny – 0 i 1 to nazwy kolorów. Liczenie dwójkowe jest w dziale „Dodawanie dwójkowe i półsumator”.',
+            'Nie poprawiaj od razu błędnej kratki – niech dziecko samo porówna obrazek z kodem i znajdzie, gdzie zaszła pomyłka.',
+          ],
+          prepare: [
+            'papier w kratkę, ołówek, czarny flamaster lub kredka',
+            'latarka (zwykła, nie laser) i zegar albo stoper',
+            'do mozaiki: kwadraciki papieru w dwóch kolorach (po ok. 40) albo klocki',
+            'wydrukowane karty z zakładki 🛠️ Zrób',
+          ],
+          talk: [
+            'Gdzie w domu widać pojedyncze kratki obrazka? (np. na mocno powiększonym zdjęciu)',
+            'Dlaczego obie osoby muszą znać tę samą umowę?',
+            'Który sposób wysłania wiadomości wybierzesz w ciemności, a który w hałasie?',
+          ],
+        },
+        activities: [
+          {
+            id: 'hpfjwc', kind: 'doswiadczenie', title: 'Obrazek przez pokój', time: '30 minut',
+            intro: 'Prześlij obrazek 5 × 5 drugiej osobie, nie pokazując kartki. Wypróbuj kilka sposobów i porównaj je – tak jak w amerykańskim standardzie dla 4. klasy.',
+            safety: [
+              'Nie świeć nikomu w oczy – kieruj latarkę na ścianę albo sufit. Nie używaj lasera.',
+              'Nie zaciemniaj pokoju całkiem i nie chodź po ciemku.',
+            ],
+            needs: ['2 osoby', 'papier w kratkę i ołówki', 'zwykła latarka', 'zegar albo stoper', 'wydrukowana karta'],
+            steps: [
+              '🤝 Umówcie się: 1 = czarna kratka, 0 = biała. Siatka 5 × 5. Czytamy od lewej do prawej, od góry.',
+              '✏️ Nadawca rysuje w tajemnicy prosty obrazek 5 × 5 i zapisuje jego kod – 25 cyfr. Do każdego sposobu przygotuj nowy obrazek.',
+              '🗣️ Sposób 1: nadawca mówi cyfry, odbiorca zamalowuje jedynki.',
+              '👏 Sposób 2: klaśnięcie = 1, tupnięcie = 0. Po każdym wierszu zróbcie przerwę.',
+              '🔦 Sposób 3: długi błysk na ścianie = 1, krótki = 0. Po każdym wierszu przerwa.',
+              '💡 Sposób 4: wymyślcie własny.',
+              '📝 Za każdym razem zmierzcie czas i policzcie kratki, które się nie zgadzają.',
+            ],
+            table: { cols: ['Sposób', 'Czas (s)', 'Złe kratki (z 25)', 'Kiedy się przyda?'], rows: ['mówienie', 'klaskanie i tupanie', 'latarka', 'nasz własny'] },
+            conclusion: 'Najszybszy był sposób … . Najmniej błędów dał sposób … . Najlepszy, gdy … , jest sposób … .',
+            expected: 'Nie ma jednej dobrej odpowiedzi – liczą się wasze wyniki. Jeśli obrazek „rozjechał się” od pewnego miejsca, pewnie zgubił się bit. Przerwa po każdym wierszu pomaga: pomyłka psuje wtedy tylko jeden wiersz. Pojedyncza zła kratka to raczej jeden pomylony bit.',
+            source: 'USA – standard NGSS 4-PS4-3 (kilka sposobów przesyłania informacji wzorami, porównanie; siatka z 1 i 0 jako przykład); przebieg, siatka 5 × 5 i sposoby 1–3 – nasze',
+          },
+          {
+            id: '1qtt3k', kind: 'projekt', title: 'Mozaika z kodem', time: '40 minut',
+            intro: 'Zaprojektuj obrazek 8 × 8 i napisz do niego instrukcję tak dobrą, żeby ktoś inny ułożył go bez twojej pomocy.',
+            safety: [
+              'Nożyczki – ostrożnie albo z dorosłym.',
+              'Drobne klocki trzymaj z dala od małych dzieci – mogą je połknąć.',
+            ],
+            needs: ['papier w kratkę, ołówek', 'kwadraciki papieru w dwóch kolorach (po ok. 40) albo klocki', 'nożyczki', 'druga osoba, która nie widziała projektu'],
+            constraints: ['siatka 8 × 8', 'w instrukcji tylko cyfry, umowa kolorów i rozmiar – bez rysunku i bez podpowiedzi, co to jest', 'podczas układania nic nie mówisz'],
+            steps: [
+              'Narysuj obrazek 8 × 8 w dwóch kolorach.',
+              'Zapisz kod: 8 wierszy po 8 cyfr. Sprawdź każdy wiersz drugi raz.',
+              'Na kartce z kodem dopisz to, co odbiorca musi wiedzieć: rozmiar, kolejność czytania i co znaczy 0, a co 1.',
+              'Daj kartkę drugiej osobie. Niech ułoży mozaikę.',
+              'Porównajcie mozaikę z rysunkiem. Coś się nie zgadza? Znajdźcie: błąd w kodzie czy w układaniu?',
+              'Dla chętnych: zapisz te same wiersze krócej („2 białe, 4 czarne, 2 białe”). W którym wierszu to się opłaca?',
+              'Dla chętnych: użyj 4 kolorów – 00, 01, 10, 11. Ile bitów ma teraz obrazek?',
+            ],
+            criteria: ['Kod ma 8 wierszy po 8 cyfr.', 'Na kartce jest rozmiar, kolejność czytania i umowa kolorów.', 'Druga osoba ułożyła obrazek bez dodatkowych pytań.', 'Mozaika zgadza się z rysunkiem w każdej kratce.'],
+            expected: 'Obrazek 8 × 8 w dwóch kolorach ma 64 bity, a w czterech – 128 bitów (po 2 na kratkę). Skrócony zapis opłaca się w wierszach z długimi jednakowymi kawałkami.',
+            source: 'pomysł nasz, na podstawie przykładu ze standardu NGSS 4-PS4-3 (siatka z 1 i 0) i lekcji Oak o liczbie bitów na piksel',
+          },
+        ],
+        materials: [
+          { type: 'lekcja', title: 'Wstęp do grafiki komputerowej – to samo zdjęcie w 2, 4, 16 i 256 kolorach', url: 'https://zpe.gov.pl/a/przeczytaj/DIoTUvLq7', source: 'ZPE (zpe.gov.pl) – informatyka, liceum i technikum', license: 'ilustracje CC BY 3.0', note: 'Tekst jest dla liceum, ale obejrzyj zdjęcia placu zabaw zapisane 1, 2, 4 i 8 bitami na piksel – widać, jak przybywa kolorów, a plik rośnie.', expect: 'Grafika rastrowa' },
+          { type: 'lekcja', title: 'Alfabet Morse’a – tabela wszystkich liter', url: 'https://zpe.gov.pl/a/przeczytaj/Dz9g7EGHO', source: 'ZPE (zpe.gov.pl) – informatyka, liceum i technikum', note: 'Kropki i kreski dla każdej litery, także polskich, oraz krótka historia: kto i po co wymyślił ten kod. Przyda się do własnych wiadomości.', expect: 'Tabela kodów alfabetu' },
+          { type: 'dokument', forParent: true, title: 'Standard NGSS 4-PS4-3 (USA, 4. klasa) – przesyłanie informacji wzorami', url: 'https://www.nextgenscience.org/pe/4-ps4-3-waves-and-their-applications-technologies-information-transfer', lang: 'en', source: 'Next Generation Science Standards (nextgenscience.org)', expect: '4-PS4-3' },
+          { type: 'dokument', forParent: true, title: 'Program informatyki w Anglii – key stage 3 (obrazy jako cyfry dwójkowe)', url: 'https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study/national-curriculum-in-england-computing-programmes-of-study', lang: 'en', source: 'Department for Education (gov.uk)', expect: 'text, sounds and pictures' },
+          { type: 'dokument', forParent: true, title: 'Lekcja Oak „Representing images with binary data” (Year 9)', url: 'https://www.thenational.academy/teachers/programmes/computing-secondary-ks3/units/data-representation-images-and-sound/lessons/representing-images-with-binary-data', lang: 'en', source: 'Oak National Academy (strona dla nauczyciela)', license: 'OGL v3.0', expect: 'Representing images with binary data' },
+          { type: 'dokument', forParent: true, title: 'Lekcja Oak „File size of digital images” (Year 9) – błąd „1 piksel = 1 bit”', url: 'https://www.thenational.academy/teachers/programmes/computing-secondary-ks3/units/data-representation-images-and-sound/lessons/file-size-of-digital-images', lang: 'en', source: 'Oak National Academy (strona dla nauczyciela)', license: 'OGL v3.0', expect: 'File size of digital images' },
+        ],
+        flashcards: [
+          ['Piksel', 'najmniejsza kratka obrazka na ekranie; ma jeden kolor'],
+          ['Bit', 'jedna cyfra: 0 albo 1'],
+          ['Bajt', '8 bitów'],
+          ['Umowa w tym dziale', '1 = czarny, 0 = biały'],
+          ['Kolejność zapisu', 'od lewej do prawej, wiersz po wierszu, z góry na dół'],
+          ['Ile bitów ma czarno-biały obrazek?', 'tyle, ile pikseli: wiersze · kolumny'],
+          ['Co odbiorca musi znać oprócz bitów?', 'szerokość obrazka i umowę, co znaczy 0 i 1'],
+          ['2 bity na piksel', '4 kolory: 00, 01, 10, 11'],
+          ['Każdy dodatkowy bit na piksel…', 'podwaja liczbę możliwych kolorów'],
+          ['Więcej pikseli', 'więcej szczegółów i więcej bitów do zapisania'],
+          ['Powiększenie obrazka', 'nie dodaje szczegółów – kratki są tylko większe'],
+          ['Kompresja bezstratna', 'krótszy zapis, z którego da się odtworzyć wszystko'],
+          ['Jeden bit się zamienił', 'zły jest tylko jeden piksel'],
+          ['Jeden bit się zgubił', 'wszystkie następne przesuwają się o jedno miejsce'],
+          ['Alfabet Morse’a', 'litery z krótkich (•) i długich (—) sygnałów'],
+          ['Trzy przykłady z USA (4. klasa)', 'bębny, siatka z 1 i 0, alfabet Morse’a'],
+        ],
+        questions: [
+          { id: 'p27nk4', q: 'Co to jest piksel?', options: ['najmniejsza kratka obrazka na ekranie', 'program do rysowania na komputerze', 'kabel między komputerem a ekranem', 'ołówek do pisania po ekranie dotykowym'], answer: 0, explain: 'Obrazek na ekranie składa się z maleńkich kratek – pikseli – ułożonych w wiersze i kolumny.' },
+          { id: '9glslr', q: 'Co to jest bit?', options: ['jedna cyfra: 0 albo 1', 'osiem cyfr zapisanych razem', 'jeden wiersz w obrazku', 'dowolna cyfra od 0 do 9'], answer: 0, explain: 'Bit ma tylko dwie możliwości: 0 albo 1. Osiem bitów to bajt.' },
+          { id: '2w3xmu', q: 'Czarno-biały obrazek ma 8 wierszy i 8 kolumn. Każdy piksel to 1 bit. Ile bitów ma cały obrazek?', options: ['64', '16', '8', '88'], answer: 0, explain: '8 wierszy po 8 pikseli to 8 · 8 = 64 piksele, więc 64 bity.', optionExplain: ['', '16 to 8 + 8. Trzeba mnożyć: 8 wierszy po 8 kratek.', '8 bitów ma tylko jeden wiersz.', 'Policz jeszcze raz: 8 · 8.'] },
+          { id: '7rij6v', q: '1 = czarny, 0 = biały. Jaki kod ma zaznaczony wiersz?', svg: PIX.svg(PIX.serce, { bits: 'mark', mark: 5 }), options: ['00111100', '11000011', '01111110', '00011000'], sayOptions: ['00111100', '11000011', '01111110', '00011000'].map(cyt), answer: 0, explain: 'Od lewej: 2 białe (00), 4 czarne (1111), 2 białe (00), czyli 00111100. Kod 11000011 wyszedłby przy odwrotnej umowie.' },
+          { id: 'z48qj0', q: 'Jaki kod ma zaznaczony wiersz buzi? 1 = czarny, 0 = biały.', svg: PIX.svg(PIX.buzia, { bits: 'mark', mark: 2 }), options: ['10100101', '01011010', '10011001', '10000001'], sayOptions: ['10100101', '01011010', '10011001', '10000001'].map(cyt), answer: 0, explain: 'Czarne są kratki 1., 3., 6. i 8. – na tych miejscach stoją jedynki: 10100101.' },
+          { id: '9k7vhy', q: 'Zamaluj w myślach jedynki. Jaka litera powstanie?\n11111\n00100\n00100\n00100\n00100', say: `Zamaluj w myślach jedynki. Jaka litera powstanie? ${['11111', '00100', '00100', '00100', '00100'].map((r, i) => `Wiersz ${i + 1}: ${cyt(r)}`).join('. ')}.`, options: ['T', 'L', 'H', 'I'], answer: 0, explain: 'U góry cały wiersz jest czarny, a niżej tylko środkowa kratka – to litera T.' },
+          { id: 'xfulhs', q: 'Zamaluj w myślach jedynki. Jaka litera powstanie?\n10001\n10001\n11111\n10001\n10001', say: `Zamaluj w myślach jedynki. Jaka litera powstanie? ${['10001', '10001', '11111', '10001', '10001'].map((r, i) => `Wiersz ${i + 1}: ${cyt(r)}`).join('. ')}.`, options: ['H', 'N', 'E', 'O'], answer: 0, explain: 'Dwie pionowe kreski po bokach i pozioma w środku – to litera H.' },
+          { id: '2iycfk', q: 'Ten obrazek ma powstać z kodu:\n111\n101\n111\nCo jest nie tak?', say: 'Ten obrazek ma powstać z kodu: jeden jeden jeden, jeden zero jeden, jeden jeden jeden. Co jest nie tak?', svg: PIX.svg(['111', '111', '111']), options: ['środkowa kratka powinna być biała', 'wszystkie rogi powinny być białe', 'brakuje czwartego wiersza na dole', 'nic – obrazek zgadza się z kodem'], answer: 0, explain: 'W środkowym wierszu kod to 101 – środkowa cyfra to 0, czyli kratka biała. Na obrazku jest czarna.' },
+          { id: 't0ehrr', q: 'W jakiej kolejności zapisujemy kratki obrazka w tym dziale?', options: ['od lewej do prawej, wiersz po wierszu z góry', 'najpierw wszystkie czarne, a potem wszystkie białe', 'od środka obrazka na zewnątrz, jak ślimak', 'w dowolnej – kolejność nie ma znaczenia'], answer: 0, explain: 'Czytamy tak jak tekst w książce. Odbiorca musi układać kratki w tej samej kolejności.' },
+          { id: 'fnxjgy', q: 'Dostajesz ciąg 24 bitów i wiesz, że 1 = czarny, 0 = biały. Czego jeszcze potrzebujesz, żeby odtworzyć obrazek?', options: ['szerokości obrazka', 'tytułu obrazka', 'nazwy programu', 'imienia autora'], answer: 0, explain: 'Bez szerokości nie wiesz, po ilu bitach zacząć nowy wiersz. 24 bity to może być np. 4 na 6 albo 3 na 8.' },
+          { id: 'iybgba', q: 'Prawda czy fałsz?\nTen sam ciąg bitów ułożony w wiersze po 4 i w wiersze po 6 może dać dwa różne obrazki.', options: TF, noShuffle: true, answer: 0, explain: 'Prawda. Zmienia się miejsce, w którym zaczyna się nowy wiersz, więc kratki trafiają gdzie indziej.' },
+          { id: '9euxhg', q: 'Nadawca przyjął: 1 = czarny. Odbiorca myślał, że 1 = biały. Co zobaczył odbiorca?', options: ['obrazek z zamienionymi kolorami', 'obrazek obrócony do góry nogami', 'obrazek dwa razy większy', 'obrazek bez ostatniego wiersza'], answer: 0, explain: 'Wszystkie kratki są na swoich miejscach, ale czarne stały się białe, a białe – czarne. Dlatego umowa musi być wspólna.' },
+          { id: 'c419ac', q: 'Podczas wysyłania obrazka 8 × 8 jeden bit zmienił się z 0 na 1. Reszta dotarła dobrze. Co będzie nie tak?', options: ['tylko jeden piksel', 'cała dalsza część obrazka'], answer: 0, explain: 'Liczba bitów się nie zmieniła, więc pozostałe piksele są na swoich miejscach.',
+            why: { options: ['każdy bit opisuje tylko jedną kratkę', 'bity zawsze same się naprawiają', 'zero i jeden to ten sam kolor'], answer: 0,
+              explain: 'Jeden bit – jedna kratka. Zmieniony bit zmienia kolor tylko swojej kratki.',
+              optionExplain: ['', 'Zwykły ciąg bitów sam się nie naprawi. Potrzebny byłby specjalny kod z dodatkowymi bitami.', '1 to czarny, a 0 – biały. To dwa różne kolory.'] } },
+          { id: 'mjq45m', q: 'Podczas wysyłania obrazka jeden bit z pierwszego wiersza zgubił się. Odbiorca nie robi przerw między wierszami. Co się stanie?', options: ['dalsze piksele się przesuną', 'zepsuje się tylko jeden piksel'], answer: 0, explain: 'Każdy następny bit trafia o jedną kratkę za wcześnie, więc obrazek się rozjeżdża.',
+            why: { options: ['kolejne bity zajmują miejsca o jedno wcześniejsze', 'odbiorca zaczyna rysować innym kolorem', 'obrazek ma teraz dwa razy mniej pikseli'], answer: 0,
+              explain: 'Bity układamy po kolei. Gdy jednego brakuje, następny wskakuje na jego miejsce – i tak do końca.',
+              optionExplain: ['', 'Umowa o kolorach się nie zmieniła.', 'Brakuje tylko jednego bitu, a nie połowy.'] } },
+          { id: 'umv43b', q: 'Obrazek ma 4 kolory: biały, czerwony, zielony i czarny. Czy 1 bit na piksel wystarczy?', options: ['nie wystarczy', 'wystarczy'], noShuffle: true, answer: 0, explain: 'Jeden bit rozróżnia tylko 2 kolory. Na 4 kolory trzeba 2 bitów: 00, 01, 10, 11.',
+            why: { options: ['jeden bit ma tylko dwie możliwości: 0 albo 1', 'piksel to zawsze jeden bit, więc obrazek nie może mieć 4 kolorów', 'kolorowych obrazków nie da się zapisać bitami'], answer: 0, myth: 1,
+              explain: 'Dwie możliwości to dwa kolory. Dwa bity dają cztery możliwości.',
+              optionExplain: ['', 'Jeden piksel można zapisać kilkoma bitami. Myśl, że 1 piksel to zawsze 1 bit, to częsty błąd (lekcje Oak).', 'Da się – trzeba tylko więcej bitów na każdy piksel.'] } },
+          { id: 'dz2i0j', q: 'Ile różnych kolorów można zapisać, gdy każdy piksel ma 2 bity?', options: ['4', '2', '3', '8'], answer: 0, explain: 'Możliwe kody to 00, 01, 10 i 11 – cztery, więc cztery kolory.' },
+          { id: 'xjpn0l', q: '2 bity na piksel dają 4 kolory. Ile kolorów dadzą 3 bity na piksel?', options: ['8', '6', '5', '12'], answer: 0, explain: 'Każdy dodatkowy bit podwaja liczbę możliwości: 4 · 2 = 8. Kody: od 000 do 111.' },
+          { id: 'ejbedd', q: 'Obrazek ma 10 × 10 pikseli i 4 kolory (2 bity na piksel). Ile to bitów?', options: ['200', '100', '40', '400'], answer: 0, explain: '10 · 10 = 100 pikseli, każdy po 2 bity: 100 · 2 = 200 bitów.', optionExplain: ['', '100 to liczba pikseli. Każdy piksel ma 2 bity.', 'Pomnóż: 10 · 10 pikseli, a potem razy 2 bity.', 'Na 4 kolory wystarczą 2 bity na piksel, nie 4.'] },
+          { id: '1gzoq8', q: 'Mały obrazek 8 × 8 powiększasz tak, że zajmuje cały ekran. Czy pojawią się nowe szczegóły?', options: ['nie pojawią się', 'pojawią się'], noShuffle: true, answer: 0, explain: 'To dalej te same 64 piksele, tylko większe. Widać pojedyncze kratki.',
+            why: { options: ['w kodzie dalej jest tylko 64 piksele', 'ekran jest zbyt ciemny na szczegóły', 'szczegóły widać tylko na wydruku'], answer: 0,
+              explain: 'Powiększanie nie dopisuje nowych informacji o obrazku.',
+              optionExplain: ['', 'Jasność ekranu nie zmienia liczby pikseli w obrazku.', 'Wydruk też nie doda informacji, których nie ma w kodzie.'] } },
+          { id: 'rozxc1', q: 'Ten sam rysunek kota zapisujesz na siatce 8 × 8 i na siatce 32 × 32. Co jest prawdą o większej siatce?', options: ['więcej szczegółów, ale i więcej bitów', 'więcej szczegółów i mniej bitów', 'mniej szczegółów, ale więcej bitów', 'tyle samo szczegółów i tyle samo bitów'], answer: 0, explain: 'Siatka 32 × 32 ma 1024 piksele, a 8 × 8 – tylko 64. Można pokazać więcej, ale trzeba więcej zapisać.' },
+          { id: 'r9j8fc', q: 'Jak krócej opisać wiersz 11100000?', say: `Jak krócej opisać wiersz: ${cyt('11100000')}?`, options: ['3 czarne, 5 białych', '3 białe, 5 czarnych', '5 czarnych, 3 białe', '1 czarna, 7 białych'], answer: 0, explain: 'Najpierw trzy jedynki – 3 czarne, potem pięć zer – 5 białych. Razem 8 kratek.' },
+          { id: 'aywe2k', q: 'W którym wierszu opis „ile kratek pod rząd” NIE będzie krótki?', options: ['01010101', '00000000', '11110000', '00111111'], sayOptions: ['01010101', '00000000', '11110000', '00111111'].map(cyt), answer: 0, explain: 'W 01010101 kolor zmienia się co kratkę, więc trzeba wymienić aż 8 kawałków. W pozostałych wierszach są 1 albo 2 kawałki.' },
+          { id: '5d361o', q: 'Prawda czy fałsz?\nPo kompresji bezstratnej da się odtworzyć każdy piksel obrazka.', options: TF, noShuffle: true, answer: 0, explain: 'Prawda. „Bezstratna” znaczy: bez straty – zapis jest krótszy, ale nic nie ginie.' },
+          { id: 'h56xsi', q: 'Co mają zrobić uczniowie 4. klasy według amerykańskiego standardu NGSS o przesyłaniu informacji?', options: ['wymyślić kilka sposobów i je porównać', 'nauczyć się na pamięć alfabetu Morse’a', 'zbudować telefon z gotowych części', 'zapisać 100 obrazków zerami i jedynkami'], answer: 0, explain: 'Standard mówi o kilku rozwiązaniach, które używają wzorów, i o ich porównaniu. Bębny, siatka 0 i 1 oraz alfabet Morse’a to tylko przykłady.' },
+          { id: '4drajt', q: 'Z jakich sygnałów składa się alfabet Morse’a?', options: ['z krótkich i długich', 'z cichych i głośnych', 'z czerwonych i zielonych', 'z wysokich i niskich'], answer: 0, explain: 'Krótki sygnał zapisujemy kropką, długi – kreską. Mogą to być dźwięki albo błyski światła.' },
+          { id: 'j2si15', q: 'W alfabecie Morse’a: K to — • —, O to — — —, T to —. Które słowo to (kreska / oddziela litery):\n— • — / — — — / —', say: 'W alfabecie Morse’a K to: długi, krótki, długi. O to: trzy długie. T to: jeden długi. Które słowo nadano: długi, krótki, długi; przerwa; trzy długie; przerwa; jeden długi?', options: ['KOT', 'TOK', 'KTO', 'OKO'], answer: 0, explain: '— • — to K, — — — to O, — to T. Razem: KOT. Przerwy między literami są ważne – bez nich nie wiadomo, gdzie kończy się litera.', sayExplain: 'Po kolei: K, O, T. Razem: KOT. Przerwy między literami są ważne – bez nich nie wiadomo, gdzie kończy się litera.' },
+          { id: 'jgryoy', q: 'Dlaczego litera E ma w alfabecie Morse’a najkrótszy kod – jedną kropkę?', options: ['bo często występuje w języku angielskim', 'bo jest pierwszą literą alfabetu', 'bo łatwo ją narysować na kartce', 'bo Morse miał ją w swoim imieniu'], answer: 0, explain: 'Najczęstsze litery dostały najkrótsze kody, więc wiadomości wysyła się szybciej. Pierwszą literą alfabetu jest A.' },
+          { id: 'fle41y', q: 'Porównujesz trzy sposoby wysyłania obrazka. Co najlepiej zmierzyć?', options: ['czas i liczbę błędnych kratek', 'długość latarki i kolor kartki', 'wzrost nadawcy i odbiorcy', 'godzinę i dzień tygodnia'], answer: 0, explain: 'Dobry sposób jest szybki i daje mało błędów – to można zmierzyć i porównać.' },
+          { id: 'w3vfjx', q: 'Która para sygnałów NIE nadaje się do wysyłania zer i jedynek?', options: ['0 = klaśnięcie, 1 = takie samo klaśnięcie', '0 = krótki błysk, 1 = długi błysk', '0 = tupnięcie, 1 = klaśnięcie', '0 = niski dźwięk, 1 = wysoki dźwięk'], answer: 0, explain: 'Odbiorca musi odróżnić 0 od 1. Dwa takie same sygnały nic mu nie powiedzą.' },
+          { id: '634bbi', q: 'Co robi telefon z zakodowaną informacją, którą odbiera podczas rozmowy?', options: ['zamienia ją z powrotem na głos', 'drukuje ją jako rząd zer i jedynek', 'pokazuje ją jako obrazek z kratek', 'zamienia ją na alfabet Morse’a'], answer: 0, explain: 'Telefon odbiera i odkodowuje informację, a potem zamienia ją na głos. Działa to też w drugą stronę.' },
+          { id: '7n1m6g', q: 'Co według programu Anglii da się zapisać cyframi 0 i 1?', options: ['tekst, dźwięki i obrazy', 'tylko liczby i działania', 'tylko obrazy czarno-białe', 'tekst, ale nie dźwięki'], answer: 0, explain: 'Program dla uczniów w wieku 11–14 lat wymienia tekst, dźwięki i obrazy (text, sounds and pictures).' },
+        ],
+      },
       // ------------------------------------------------------------------
       {
         id: 'bramki-logiczne',

@@ -1578,5 +1578,88 @@ window.WIDGETS = (() => {
     reset();
   }
 
-  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga, obwod };
+  // --- Obrazek z pikseli (ścieżka „Świat”, dział „Obrazek z zer i jedynek”); obrazki i rysowanie: window.SW_PIX (js/dane/swiat/informacja.js) ---
+  // p.tryb: 'rysuj' – klikasz kratki, widać kod; 'odczytaj' – zamaluj według kodu; 'szerokosc' – ten sam ciąg bitów w wierszach o różnej długości.
+  function piksele(el, p) {
+    const P = window.SW_PIX;
+    if (!P) { el.innerHTML = '<p class="muted">Ten widżet działa w ścieżce „Świat”.</p>'; return; }
+    if (p.tryb === 'szerokosc') {
+      const bits = P.choinka.join('');
+      const ok = P.choinka[0].length;
+      el.innerHTML = `<p class="pxciag" aria-label="Ciąg ${bits.length} bitów">${bits}</p><div class="svgbox"></div>
+        <div class="controls"><label>Szerokość wiersza: <input type="range" min="4" max="12" value="10"> <b class="pxw"></b></label></div>
+        <div class="readout" aria-live="polite"></div>`;
+      const inp = el.querySelector('input');
+      const draw = () => {
+        const w = +inp.value;
+        const rows = [];
+        for (let i = 0; i < bits.length; i += w) rows.push(bits.slice(i, i + w));
+        el.querySelector('.svgbox').innerHTML = P.svg(rows, { label: w === ok ? `Szerokość ${w}: widać choinkę` : `Szerokość ${w}: kratki nie układają się w obrazek` });
+        el.querySelector('.pxw').textContent = w;
+        el.querySelector('.readout').textContent = w === ok ? '🎄 Jest! Przy szerokości 7 widać choinkę.' : 'Na razie bałagan – te same bity, zła szerokość.';
+      };
+      inp.oninput = draw;
+      draw();
+      return;
+    }
+    const czytaj = p.tryb === 'odczytaj';
+    const zadania = ['domek', 'buzia', 'kotek'];
+    const N = 8;
+    let nr = 0;
+    let g;
+    el.innerHTML = `<div class="pxgrid" role="group" aria-label="Siatka 8 na 8 kratek; strzałki przesuwają, spacja zamalowuje"></div>
+      <div class="controls">${czytaj ? '<button class="btn primary" data-a="spr">Sprawdź</button><button class="btn" data-a="nast">Następny obrazek</button>' : '<button class="btn" data-a="neg">Zamień 0 i 1</button>'}<button class="btn" data-a="czysc">Wyczyść</button></div>
+      <div class="readout" aria-live="polite"></div>`;
+    const grid = el.querySelector('.pxgrid');
+    const out = el.querySelector('.readout');
+    grid.innerHTML = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => `<button type="button" class="pxc" data-y="${y}" data-x="${x}" tabindex="${x + y ? -1 : 0}"></button>`).join('') + `<code class="pxb" data-r="${y}"></code>`).join('');
+    const cells = [...grid.querySelectorAll('.pxc')];
+    const cel = () => P[zadania[nr]];
+    function draw() {
+      cells.forEach((b) => {
+        const v = g[b.dataset.y][b.dataset.x];
+        b.classList.toggle('on', !!v);
+        b.setAttribute('aria-pressed', String(!!v));
+        b.setAttribute('aria-label', `wiersz ${+b.dataset.y + 1}, kolumna ${+b.dataset.x + 1}: ${v ? 'czarna' : 'biała'}`);
+      });
+      grid.querySelectorAll('.pxb').forEach((c) => (c.textContent = czytaj ? cel()[c.dataset.r] : g[c.dataset.r].join('')));
+    }
+    const info = () => {
+      const k = g.flat().filter(Boolean).length;
+      out.textContent = czytaj ? `Obrazek ${nr + 1} z ${zadania.length}: zamaluj jedynki.` : `Jedynek: ${k}, zer: ${N * N - k}. Razem ${N * N} bity.`;
+    };
+    const unmark = () => cells.forEach((b) => b.classList.remove('bad'));
+    const reset = () => { g = Array.from({ length: N }, () => Array(N).fill(0)); unmark(); draw(); info(); };
+    grid.onclick = (e) => {
+      const b = e.target.closest('.pxc');
+      if (!b) return;
+      g[b.dataset.y][b.dataset.x] ^= 1;
+      cells.forEach((c) => (c.tabIndex = c === b ? 0 : -1));
+      unmark(); draw(); info();
+    };
+    grid.onkeydown = (e) => {
+      const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      const b = e.target.closest('.pxc');
+      if (!d || !b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const y = +b.dataset.y + d[0], x = +b.dataset.x + d[1];
+      if (y < 0 || x < 0 || y >= N || x >= N) return;
+      const n = cells[y * N + x];
+      b.tabIndex = -1; n.tabIndex = 0; n.focus();
+    };
+    el.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'czysc') return reset();
+      if (a === 'neg') { g = g.map((r) => r.map((v) => 1 - v)); draw(); return info(); }
+      if (a === 'nast') { nr = (nr + 1) % zadania.length; return reset(); }
+      const zle = cells.filter((c) => String(g[c.dataset.y][c.dataset.x]) !== cel()[c.dataset.y][c.dataset.x]);
+      cells.forEach((c) => c.classList.toggle('bad', zle.includes(c)));
+      const w = [...new Set(zle.map((c) => +c.dataset.y + 1))];
+      out.textContent = zle.length ? `Nie zgadza się kratek: ${zle.length} (${w.length > 1 ? 'wiersze' : 'wiersz'} ${w.join(', ')}). Porównaj je z kodem.` : `✅ Odczytane! To ${zadania[nr]}.`;
+    }));
+    reset();
+  }
+
+  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga, obwod, piksele };
 })();

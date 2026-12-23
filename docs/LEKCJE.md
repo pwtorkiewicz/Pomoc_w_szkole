@@ -41,6 +41,7 @@ window.LESSONS['<przedmiot>/<id działu>'] = [
   - linie: `ln` (kontur w kolorze tekstu), `ln-thin` (cienka szara), `dash` (przerywana), `sw` (grubsza linia)
   - wypełnienia: `f1` niebieski, `f2` pomarańczowy, `f3` zielony, `f4` żółty, `f5` fioletowy (pastelowe)
   - obrysy: `s1`…`s5` (mocne kolory) – łącz z wypełnieniem: `class="f1 s1 sw"`
+  - piksele obrazka: `px-k` czarny (stały, także w trybie ciemnym) i `fl-w` biały
   - tekst: `tx` (16px), `tx-b` (pogrubiony 18px), `tx-s` (mały, szary 13px); kolor tekstu: `t1`…`t5`
   - tło karty: `bg`
   - barwy flagi Polski (wyjątek – nie zmieniają się w trybie ciemnym): `pl-w` biały, `pl-r` czerwony; obrysuj je klasą `ln`
@@ -63,6 +64,7 @@ window.LESSONS['<przedmiot>/<id działu>'] = [
 | `monety` | `cel` (gr, opcjonalnie), `max` (gr), `start` | klikane monety i banknoty, suma w zł i gr; z `cel` – „odlicz kwotę” (klasa 3) |
 | `kalendarz` | `rok`, `miesiac`, `dzien` | miesiąc z dniami tygodnia, zapis daty, miesiąc cyframi rzymskimi (klasa 3) |
 | `obwod` | `a`, `b` (`'+'`, `'-'`, `'0'`), `mid`, `mids` (lista rzeczy w przerwę), `fixed` | prosty obwód: ustaw przewody i to, co jest w przerwie, przewidź „zaświeci czy nie”, tabela prób; rysunek z `window.SW_OBWOD` (`js/dane/swiat/elektrycznosc.js` – te same rysunki co w pytaniach; Świat) |
+| `piksele` | `tryb`: `rysuj`, `odczytaj` albo `szerokosc` | siatka 8 × 8: klikane kratki i ich kod; odczytywanie obrazka z kodu; ten sam ciąg bitów przy różnej szerokości wiersza; obrazki z `window.SW_PIX` (`js/dane/swiat/informacja.js`; Świat) |
 | `waga` | `zadania` (opcjonalnie: lista `{ otwór: liczba ciężarków }` po lewej) | waga belkowa z otworami 1–6: zadania (lewa strona ustalona) i tryb swobodny, tabela równowag, przycisk „Pokaż regułę” – ciężarki × otwór (Świat, Mechanizmy) |
 
 ## Infografiki „🗺️ W pigułce”
