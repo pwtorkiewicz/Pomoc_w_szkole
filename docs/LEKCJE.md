@@ -65,6 +65,7 @@ window.LESSONS['<przedmiot>/<id działu>'] = [
 | `kalendarz` | `rok`, `miesiac`, `dzien` | miesiąc z dniami tygodnia, zapis daty, miesiąc cyframi rzymskimi (klasa 3) |
 | `obwod` | `a`, `b` (`'+'`, `'-'`, `'0'`), `mid`, `mids` (lista rzeczy w przerwę), `fixed` | prosty obwód: ustaw przewody i to, co jest w przerwie, przewidź „zaświeci czy nie”, tabela prób; rysunek z `window.SW_OBWOD` (`js/dane/swiat/elektrycznosc.js` – te same rysunki co w pytaniach; Świat) |
 | `piksele` | `tryb`: `rysuj`, `odczytaj` albo `szerokosc` | siatka 8 × 8: klikane kratki i ich kod; odczytywanie obrazka z kodu; ten sam ciąg bitów przy różnej szerokości wiersza; obrazki z `window.SW_PIX` (`js/dane/swiat/informacja.js`; Świat) |
+| `uczciwy` | – | planowanie uczciwego testu: pytanie, ustawienia toru B (autko, górka, podłoga, start), 3 próby, ocena „ile rzeczy się zmieniło”; rysunek z `window.SW_TEST` (`js/dane/swiat/inzynier.js`; Świat) |
 | `waga` | `zadania` (opcjonalnie: lista `{ otwór: liczba ciężarków }` po lewej) | waga belkowa z otworami 1–6: zadania (lewa strona ustalona) i tryb swobodny, tabela równowag, przycisk „Pokaż regułę” – ciężarki × otwór (Świat, Mechanizmy) |
 
 ## Infografiki „🗺️ W pigułce”

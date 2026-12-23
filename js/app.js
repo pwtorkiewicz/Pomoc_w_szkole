@@ -1048,7 +1048,7 @@
             else if (+x.dataset.k === k) x.classList.add('wrong');
           });
           fb.innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}"><div class="qline"><strong>${ok ? praise() : 'Jeszcze nie. Spójrz na zieloną odpowiedź.'}</strong>${sayButton('Posłuchaj wyjaśnienia')}</div>${st.check.explain ? `<p>${esc(st.check.explain)}</p>` : ''}</div>`;
-          bindSay(fb, () => [ok ? 'Dobrze!' : 'Jeszcze nie. Dobra odpowiedź to:', st.check.optLang ? [st.check.options[st.check.answer], st.check.optLang] : st.check.options[st.check.answer],
+          bindSay(fb, () => [ok ? 'Dobrze!' : 'Jeszcze nie. Dobra odpowiedź to:', st.check.optLang ? [st.check.options[st.check.answer], st.check.optLang] : (st.check.sayOptions || st.check.options)[st.check.answer],
             ...[].concat(st.check.sayExplain != null ? st.check.sayExplain : st.check.explain || '')], true);
         }));
       }

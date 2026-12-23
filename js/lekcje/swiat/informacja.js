@@ -10,14 +10,14 @@ window.LESSONS['informacja/obrazek'] = [
       <p>W standardach, które przyjęła część stanów USA, siatka z zer i jedynek to przykład dla <b>4. klasy</b>. Polska podstawa mówi o komputerowym zapisie liczb i liter (klasy 7–8), ale nie obrazka.</p>`,
     remember: 'Piksel – jedna kratka. Bit – jedna cyfra: 0 albo 1.',
     hook: 'Jak zamalowywanie kratek w zeszycie według tajnej listy.',
-    check: { q: 'Jaki kod ma wiersz: biała, czarna, czarna, biała?', options: ['0110', '1001', '0101'], answer: 0, explain: 'Biała to 0, czarna to 1: 0, 1, 1, 0.' },
+    check: { q: 'Jaki kod ma wiersz: biała, czarna, czarna, biała?', options: ['0110', '1001', '0101'], sayOptions: ['0110', '1001', '0101'].map(window.SW_PIX.cyt), answer: 0, explain: 'Biała to 0, czarna to 1: 0, 1, 1, 0.' },
   },
   {
     title: 'Narysuj i zobacz kod',
     widget: { type: 'piksele', tryb: 'rysuj' },
     text: `<p>Klikaj kratki i patrz, jak zmienia się kod wiersza. Kratki zapisujemy <b>od lewej do prawej, wiersz po wierszu, z góry na dół</b> – jak tekst w książce.</p>
       <p>Obrazek 8 × 8 to zawsze 8 · 8 = <b>64 bity</b>, nawet gdy jest cały biały: białe kratki też trzeba zapisać.</p>`,
-    remember: 'Czarno-biały obrazek: tyle bitów, ile kratek (wiersze · kolumny).',
+    remember: 'Czarno-biały obrazek: tyle bitów, ile kratek (wiersze razy kolumny).',
     hook: 'Zero to też wiadomość: „tu jest biało”.',
     check: { q: 'Ile bitów ma czarno-biały obrazek 5 × 5?', options: ['25', '10', '5'], answer: 0, explain: '5 · 5 = 25 kratek, każda po jednym bicie.' },
   },
@@ -52,17 +52,17 @@ window.LESSONS['informacja/obrazek'] = [
     </svg>`,
     text: `<p>Jeden bit ma tylko dwie możliwości, więc wystarcza na <b>dwa</b> kolory. Dwa bity to cztery możliwości: 00, 01, 10, 11 – <b>cztery</b> kolory. Trzy bity – <b>osiem</b>. Które kolory przypiszesz kodom, to znowu kwestia umowy.</p>
       <p>Lekcje Oak ostrzegają przed częstym błędem: <b>1 piksel to nie zawsze 1 bit</b>. Obrazek 10 × 10 w 4 kolorach ma 100 pikseli, ale <b>200 bitów</b>.</p>`,
-    remember: 'Bity obrazka = wiersze · kolumny · bity na piksel.',
+    remember: 'Bity obrazka = wiersze razy kolumny razy bity na piksel.',
     hook: 'Jeden włącznik – 2 ustawienia. Dwa włączniki – 4. Trzy – 8.',
-    check: { q: 'Ile kolorów da się zapisać 3 bitami na piksel?', options: ['8', '6', '3'], answer: 0, explain: '2 · 2 · 2 = 8: od 000 do 111.' },
+    check: { q: 'Ile kolorów da się zapisać 3 bitami na piksel?', options: ['8', '6', '3'], answer: 0, explain: '2 · 2 · 2 = 8: od 000 do 111.', sayExplain: 'Dwa razy dwa razy dwa to osiem.' },
   },
   {
     title: 'Który sposób najlepszy? Porównaj!',
-    svg: `<svg viewBox="0 0 400 262" role="img" aria-label="Trzy sposoby przesyłania informacji wzorem. Bębny: umówione uderzenia. Siatka: jedynki i zera, przesyła obrazek. Alfabet Morse’a: kropki i kreski, przesyła tekst, na przykład KOT. Na dole pytania do porównania: czy jest szybko, czy jest mało błędów, czy działa tam, gdzie jesteś">
+    svg: `<svg viewBox="0 0 400 262" role="img" aria-label="Trzy sposoby przesyłania informacji wzorem. Bębny: umówione uderzenia. Siatka: jedynki i zera, przesyła obrazek. Alfabet Morse’a: kropki i kreski, przesyła tekst, na przykład TAK. Na dole pytania do porównania: czy jest szybko, czy jest mało błędów, czy działa tam, gdzie jesteś">
       <rect x="6" y="6" width="388" height="54" rx="10" class="f2 s2"/><rect x="6" y="68" width="388" height="54" rx="10" class="f1 s1"/><rect x="6" y="130" width="388" height="54" rx="10" class="f5 s5"/>
       <g class="tx-b"><text x="18" y="39">🥁 Bębny</text><text x="18" y="101">🔲 Siatka</text><text x="18" y="163">📡 Morse</text></g>
-      <g class="tx"><text x="140" y="39">umówione uderzenia</text><text x="140" y="101">1 0 0 1 → obrazek</text><text x="140" y="154">— • — / — — — / —</text></g>
-      <text x="140" y="175" class="tx-s">K, O, T – tekst</text>
+      <g class="tx"><text x="140" y="39">umówione uderzenia</text><text x="140" y="101">1 0 0 1 → obrazek</text><text x="140" y="154">— / • — / — • —</text></g>
+      <text x="140" y="175" class="tx-s">T, A, K – tekst</text>
       <rect x="6" y="194" width="388" height="62" rx="10" class="f4 s4 sw"/>
       <text x="200" y="218" class="tx-b" text-anchor="middle">Jak porównać?</text>
       <text x="200" y="243" class="tx" text-anchor="middle">szybko? mało błędów? działa tutaj?</text>

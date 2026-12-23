@@ -1586,9 +1586,9 @@ window.WIDGETS = (() => {
     if (p.tryb === 'szerokosc') {
       const bits = P.choinka.join('');
       const ok = P.choinka[0].length;
-      el.innerHTML = `<p class="pxciag" aria-label="Ciąg ${bits.length} bitów">${bits}</p><div class="svgbox"></div>
+      el.innerHTML = `<p class="pxciag" aria-label="Ciąg ${bits.length} bitów">${bits}</p>
         <div class="controls"><label>Szerokość wiersza: <input type="range" min="4" max="12" value="10"> <b class="pxw"></b></label></div>
-        <div class="readout" aria-live="polite"></div>`;
+        <div class="readout" aria-live="polite"></div><div class="svgbox"></div>`;
       const inp = el.querySelector('input');
       const draw = () => {
         const w = +inp.value;
@@ -1661,5 +1661,53 @@ window.WIDGETS = (() => {
     reset();
   }
 
-  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga, obwod, piksele };
+  // --- Uczciwy test (ścieżka „Świat”, dział „Uczciwy test”): wybierz pytanie, ustaw tor B, zrób 3 próby; rysunek: window.SW_TEST (js/dane/swiat/inzynier.js) ---
+  // Wyniki są z wymyślonego modelu: odległość z ustawień + mały „przypadek” w każdej próbie.
+  function uczciwy(el) {
+    const T = window.SW_TEST;
+    if (!T) { el.innerHTML = '<p class="muted">Ten widżet działa w ścieżce „Świat”.</p>'; return; }
+    const PYT = { dywan: 'Czy na dywanie autko pojedzie krócej?', gora: 'Czy z wysokiej górki autko pojedzie dalej?', auto: 'Czy niebieskie autko pojedzie dalej?' };
+    const BIERNIK = { auto: 'autko', gora: 'górkę', dywan: 'podłogę', pchniecie: 'start' };
+    const SZUM = [[2, -3], [-4, 1], [3, 4]];
+    const A = { ...T.baza };
+    let B = { ...T.baza };
+    let pyt = 'dywan';
+    let proby = [];
+    const cm = (t, s) => Math.round((100 + (t.gora ? 60 : 0) + (t.pchniecie ? 40 : 0) + (t.auto ? 20 : 0)) * (t.dywan ? 0.5 : 1)) + s;
+    el.innerHTML = `<div class="controls"><label>Moje pytanie: <select>${Object.keys(PYT).map((k) => `<option value="${k}">${PYT[k]}</option>`).join('')}</select></label></div>
+      ${Object.keys(T.nazwa).map((k) => `<div class="controls utset" role="group" aria-label="Tor B, ${T.nazwa[k]}"><span>B – ${T.nazwa[k]}:</span>${T.opcje[k].map((o, i) => `<button class="btn" data-k="${k}" data-v="${i}">${o}</button>`).join('')}</div>`).join('')}
+      <div class="svgbox"></div>
+      <div class="controls"><button class="btn primary" data-start>🏁 Start</button></div>
+      <div class="readout" aria-live="polite"></div><div class="mlog"></div>`;
+    const out = el.querySelector('.readout');
+    const start = el.querySelector('[data-start]');
+    function draw() {
+      el.querySelector('.svgbox').innerHTML = T.svg([A, B], proby.length ? proby[proby.length - 1] : undefined);
+      el.querySelectorAll('.utset .btn').forEach((b) => { const on = B[b.dataset.k] === +b.dataset.v; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+      el.querySelector('.mlog').innerHTML = proby.length ? `<table class="worksheet"><tr><th>Próba</th><th>Tor A</th><th>Tor B</th></tr>${proby.map((p, i) => `<tr><td>${i + 1}</td><td>${p[0]} cm</td><td>${p[1]} cm</td></tr>`).join('')}</table><p class="muted">Wyniki są wymyślone. Prawdziwe zmierzysz w zakładce 🛠️ Zrób.</p>` : '';
+      start.disabled = proby.length >= 3;
+      start.textContent = proby.length ? `🏁 Próba ${Math.min(proby.length + 1, 3)} z 3` : '🏁 Start';
+    }
+    function ocena() {
+      const r = T.rozne(A, B);
+      if (!r.length) return 'Oba tory są takie same. Zmień jedną rzecz na torze B.';
+      if (r.length > 1) return `🤔 To nie jest uczciwy test. Zmieniasz naraz: ${r.map((k) => BIERNIK[k]).join(', ')}. Nie wiadomo, co zadziałało.`;
+      if (r[0] !== pyt) return `Zmieniasz tylko jedną rzecz: ${BIERNIK[r[0]]}. Ale twoje pytanie jest o ${BIERNIK[pyt]}!`;
+      if (proby.length < 3) return `✅ Uczciwy test! Zmieniasz tylko ${BIERNIK[pyt]}. Powtórz próbę.`;
+      return `✅ Uczciwy test, 3 próby. Wniosek: ${{ dywan: 'na dywanie autko jechało krócej.', gora: 'z wysokiej górki autko jechało dalej.', auto: 'niebieskie autko jechało dalej.' }[pyt]}`;
+    }
+    const reset = () => { proby = []; out.textContent = 'Ustaw tor B i kliknij Start.'; draw(); };
+    el.querySelector('select').onchange = (e) => { pyt = e.target.value; reset(); };
+    el.querySelectorAll('.utset .btn').forEach((b) => (b.onclick = () => { B = { ...B, [b.dataset.k]: +b.dataset.v }; reset(); }));
+    start.onclick = () => {
+      if (proby.length >= 3) return;
+      const s = SZUM[proby.length];
+      proby.push([cm(A, s[0]), cm(B, s[1])]);
+      out.textContent = ocena();
+      draw();
+    };
+    reset();
+  }
+
+  return { pitagoras, procent, kostka, kolo, zegar, tabliczka, monety, kalendarz, magnesy, rama, czujniki, polsumator, soroban, obwody, waga, obwod, piksele, uczciwy };
 })();
